@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b14">
-<title>VƯỢT GIỚI V15.8 — Trại Kiểm Lâm &amp; Đập Cũ</title>
+<title>VƯỢT GIỚI V15.9 — Trại Kiểm Lâm &amp; Đập Cũ</title>
 <style>
   :root {
     --bg: #070b14;
@@ -451,16 +451,17 @@
 html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fixed;inset:0} #home,#lobby,#arena{height:var(--game-height,100%)}
 #home{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));}
 #netCode{font-size:16px;user-select:text;-webkit-user-select:text;touch-action:manipulation} #joyZone,.sk-btn,#btnAtk{touch-action:none;-webkit-user-select:none}
+#netPanel button[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <!-- ===== SẢNH CHỌN TƯỚNG & LIVE PREVIEW ===== -->
-<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V15.8 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
+<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V15.9 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
 <section id="lobby" class="hidden">
   <header class="lobby-head">
     <div class="brand">
-      <h1>VƯỢT GIỚI V15.8 · ANIME</h1>
+      <h1>VƯỢT GIỚI V15.9 · ANIME</h1>
       <small>ANIME EDITION · 8 TƯỚNG · TRẠI KIỂM LÂM</small>
     </div>
     <div class="lobby-tools">
@@ -2665,54 +2666,49 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     requestAnimationFrame(loop);
   }
 
-  // V15.8: host-authoritative online duel. Guest sends inputs, never damage.
+  // V15.9: host-authoritative online duel. Guest sends inputs, never damage.
   const N={role:null,peer:null,conn:null,last:0,remote:{},lastRx:0,started:false};
   const $n=id=>document.getElementById(id);
   function netStatus(s){$n('netStatus').textContent=s;}
   function netSend(d){if(N.conn?.open)try{N.conn.send(d);}catch(e){netStatus('Loi gui du lieu: '+e.message);}}
-  function netClose(){const c=N.conn,p=N.peer;N.role=null;N.conn=null;N.peer=null;N.started=false;N.remote={};N.ready=false;N.otherReady=null;N.room=null;if(c)c.close();if(p)p.destroy();$n('netPanel').classList.add('hidden');}
+  function netClose(){$n('netHost').hidden=false;$n('netJoin').hidden=false;$n('netCode').readOnly=false;const c=N.conn,p=N.peer;N.role=null;N.conn=null;N.peer=null;N.started=false;N.remote={};N.ready=false;N.otherReady=null;N.room=null;if(c)c.close();if(p)p.destroy();$n('netPanel').classList.add('hidden');}
   function netLost(){if(!N.role)return;const was=N.started;netClose();if(was){mode='END';$n('modalTitle').textContent='Mất kết nối';$n('modalDesc').textContent='Đối thủ đã rời phòng hoặc mạng bị gián đoạn.';$n('modal').classList.remove('hidden');}else{showHome();$n('netPanel').classList.remove('hidden');netStatus('Mất kết nối. Hãy thử lại.');}}
   function netStart(other,night){if(!CHARS.some(c=>c.id===other))return;N.started=true;N.last=0;N.lastRx=performance.now();isNight=!!night;startMatch('DUEL',other);if(N.role==='guest'){p1.x=WORLD_W-360;p2.x=360;p1.aim=Math.PI;p2.aim=0;cam.x=p1.x;cam.y=p1.y;}$n('netPanel').classList.add('hidden');$n('mRematch').classList.add('hidden');$n('mPractice').classList.add('hidden');$n('gTimeBtn').classList.add('hidden');$n('netPing').classList.remove('hidden');}
-  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:157});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==157){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(N.role==='guest'&&d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(N.role==='host'&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role==='guest'&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
+  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:159});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==159){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(N.role==='guest'&&d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(N.role==='host'&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role==='guest'&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
   function netOpen(role){
-    if(!window.isSecureContext){netStatus('Hãy mở game bằng HTTPS trong Safari hoặc Chrome.');return;}
+    if(N.role)return;
+    if(!window.isSecureContext){netStatus('Hãy mở bằng HTTPS.');return;}
     const code=$n('netCode').value.trim().toUpperCase();
     if(role==='guest'&&!/^[A-Z0-9]{6}$/.test(code)){netStatus('Nhập mã phòng 6 ký tự.');return;}
+    if(typeof Peer!=='function'){netStatus('Không tải được PeerJS. Tải lại trang.');return;}
     netClose();$n('netPanel').classList.remove('hidden');
-    if(typeof Peer!=='function'){netStatus('Không tải được PeerJS. Hãy tải lại trang.');return;}
     N.role=role;
     const room=role==='host'?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):code;
     N.room=room;$n('netCode').value=room;
-    const id='vuot-gioi-157-'+room;
-    netStatus(role==='host'?'Đang đăng ký phòng...':'Đang tìm phòng...');
-    const opts={host:'0.peerjs.com',port:443,path:'/',secure:true,pingInterval:5000};
-    const p=role==='host'?new Peer(id,opts):new Peer(opts);
-    N.peer=p;let tries=0,pending=null,timer=null;
+    $n('netHost').hidden=true;$n('netJoin').hidden=true;$n('netCode').readOnly=true;
+    const id='vuot-gioi-159-'+room;
+    const opts={host:'0.peerjs.com',port:443,path:'/',secure:true,key:'peerjs',pingInterval:5000};
+    const p=new Peer(role==='host'?id:undefined,opts);
+    N.peer=p;let pending=null,timer=null,tries=0;
     const active=()=>N.peer===p;
     function fail(msg){if(!active())return;clearTimeout(timer);netClose();$n('netPanel').classList.remove('hidden');netStatus(msg);}
-    function retry(){
-      if(!active()||N.conn?.open||role!=='guest')return;
-      clearTimeout(timer);
-      if(pending){const c=pending;pending=null;c.close();}
-      if(tries>=5){fail('Không tìm thấy phòng '+room+'. Kiểm tra máy chủ đã báo Chờ bạn bè, cùng phiên bản và giữ game mở.');return;}
-      netStatus('Đang tìm phòng '+room+' ('+(tries+1)+'/5)...');
-      timer=setTimeout(attempt,tries?2000:0);
-    }
     function attempt(){
       if(!active()||N.conn?.open)return;
-      if(p.disconnected){try{p.reconnect();}catch(_){}timer=setTimeout(attempt,2000);return;}
-      tries++;
+      if(tries>=5){fail('Không tìm thấy phòng '+room+'. Máy chủ chưa đăng ký hoặc đã mất kết nối.');return;}
+      if(!p.open){timer=setTimeout(attempt,1500);return;}
+      tries++;netStatus('NGƯỜI THAM GIA · Tìm '+room+' ('+tries+'/5)');
       const c=p.connect(id,{reliable:true});pending=c;
+      function again(){if(!active()||pending!==c)return;pending=null;clearTimeout(timer);c.close();timer=setTimeout(attempt,2500);}
       c.on('open',()=>{if(!active()||pending!==c){c.close();return;}clearTimeout(timer);pending=null;netBind(c,true);});
-      c.on('error',()=>{if(active()&&pending===c)retry();});
-      c.on('close',()=>{if(active()&&pending===c)retry();});
-      timer=setTimeout(()=>{if(active()&&pending===c)retry();},12000);
+      c.on('error',again);c.on('close',again);
+      timer=setTimeout(again,12000);
     }
-    p.on('open',()=>{if(!active())return;if(role==='host'){netStatus('Mã phòng: '+room+' · Chờ bạn bè. Giữ trang này mở!');}else if(!pending&&!N.conn?.open)retry();});
+    netStatus(role==='host'?'CHỦ PHÒNG · Đang đăng ký...':'NGƯỜI THAM GIA · Đang kết nối máy chủ...');
+    p.on('open',actual=>{if(!active())return;if(role==='host'){if(actual!==id){fail('Máy chủ trả mã phòng sai.');return;}netStatus('CHỦ PHÒNG · Chờ bạn bè · '+room+' · V15.9');}else if(!pending&&!N.conn?.open){clearTimeout(timer);attempt();}});
     p.on('connection',c=>{if(!active()||role!=='host'||N.conn){c.close();return;}netBind(c);});
-    p.on('disconnected',()=>{if(!active()||p.destroyed)return;netStatus('Đang khôi phục kết nối máy chủ...');try{p.reconnect();}catch(_){}});
-    p.on('error',e=>{if(!active())return;if(e.type==='peer-unavailable'&&role==='guest'&&!N.conn?.open){retry();return;}if(N.conn?.open)return;fail('Lỗi kết nối: '+e.type+'. Hãy thử lại bằng Safari/Chrome và kiểm tra mạng.');});
-    setTimeout(()=>{if(active()&&!p.open&&!N.conn?.open)fail('Không kết nối được máy chủ phòng. Kiểm tra Internet và thử lại.');},20000);
+    p.on('disconnected',()=>{if(!active()||p.destroyed)return;netStatus('Đang khôi phục máy chủ...');try{p.reconnect();}catch(_){}});
+    p.on('error',e=>{if(!active())return;if(e.type==='peer-unavailable'&&role==='guest'&&pending){const c=pending;pending=null;clearTimeout(timer);c.close();timer=setTimeout(attempt,2500);return;}if(!N.conn?.open)fail('Lỗi '+e.type+' · '+(e.message||'') );});
+    setTimeout(()=>{if(active()&&!p.open&&!N.conn?.open)fail('Không kết nối được máy chủ phòng.');},25000);
   }
   function netSnapshot(){const fx=JSON.parse(JSON.stringify({...gFx,iceQueue:[]},(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));const art=(castArt.get(gFx)||[]).map(v=>({...v,start:performance.now()-v.start}));netSend({t:'state',a:p1,b:p2,fx,art,obstacles,roundTime,ended:mode==='END'});}
   function netApply(d){if(!d.a||!d.b||!d.fx)return;const oldHp=p1.hp;p1={...d.b,isBot:false};p2={...d.a,isBot:true};gFx=JSON.parse(JSON.stringify(d.fx),(k,v)=>v?.netOwner===1?p2:v?.netOwner===2?p1:v);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:performance.now()-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(p1.hp<oldHp)SFX.hit();if(d.ended&&mode!=='END'){mode='END';cancelCharge();$n('modalTitle').textContent=p1.hp>0?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}}
