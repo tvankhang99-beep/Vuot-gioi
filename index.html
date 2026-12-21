@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b14">
-<title>VƯỢT GIỚI V16.2 — Trại Kiểm Lâm &amp; Đập Cũ</title>
+<title>VƯỢT GIỚI V17</title>
 <style>
   :root {
     --bg: #070b14;
@@ -457,11 +457,11 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
 <body>
 
 <!-- ===== SẢNH CHỌN TƯỚNG & LIVE PREVIEW ===== -->
-<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V16.2 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
+<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V17 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
 <section id="lobby" class="hidden">
   <header class="lobby-head">
     <div class="brand">
-      <h1>VƯỢT GIỚI V16.2 · ANIME</h1>
+      <h1>VƯỢT GIỚI V17</h1>
       <small>ANIME EDITION · 8 TƯỚNG · TRẠI KIỂM LÂM</small>
     </div>
     <div class="lobby-tools">
@@ -2149,7 +2149,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
 
   function tryAttack(user) {
-    if(N.role==='guest'&&mode==='DUEL'&&user===p1){netSend({t:'atk',aim:getSafeAimAngle(p1,p2)});return;}
+    if(N.role&&mode==='DUEL'&&user===p1){netSend({t:'atk',aim:getSafeAimAngle(p1,p2)});return;}
     if (!user || (mode !== "DUEL" && mode !== "PRACTICE") || user.atkCdLeft > 0 || user.stunTimer > 0) return;
     const opp = user === p1 ? p2 : p1;
     user.aim = getSafeAimAngle(user, opp);
@@ -2170,7 +2170,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
 
   function tryCastSkill(user, slot, isHold = false, directedAim = null) {
-    if(N.role==='guest'&&mode==='DUEL'&&user===p1){netSend({t:'cast',slot,hold:isHold,aim:Number.isFinite(directedAim)?directedAim:getSafeAimAngle(p1,p2)});return;}
+    if(N.role&&mode==='DUEL'&&user===p1){netSend({t:'cast',slot,hold:isHold,aim:Number.isFinite(directedAim)?directedAim:getSafeAimAngle(p1,p2)});return;}
     if (!user || (mode !== "DUEL" && mode !== "PRACTICE")) return;
     if(user.charId==='sang_hoang'&&slot===2)return;
     const sk = user.skills[slot]; if (!sk) return;
@@ -2406,7 +2406,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         }
 
         gFx.hitstop = 0;
-        if (N.role!=='guest' && (mode === "DUEL" || mode === "PRACTICE")) {
+        if (!N.role && (mode === "DUEL" || mode === "PRACTICE")) {
           roundTime += dt;
           let mx = 0, my = 0;
           if (keys.has("KeyW") || keys.has("ArrowUp")) my -= 1;
@@ -2674,7 +2674,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function netClose(){$n('netHost').hidden=false;$n('netJoin').hidden=false;$n('netCode').readOnly=false;const c=N.conn,p=N.peer;N.role=null;N.conn=null;N.peer=null;N.started=false;N.remote={};N.ready=false;N.otherReady=null;N.room=null;if(c)c.close();if(p)p.destroy();$n('netPanel').classList.add('hidden');}
   function netLost(){if(!N.role)return;const was=N.started;netClose();if(was){mode='END';$n('modalTitle').textContent='Mất kết nối';$n('modalDesc').textContent='Đối thủ đã rời phòng hoặc mạng bị gián đoạn.';$n('modal').classList.remove('hidden');}else{showHome();$n('netPanel').classList.remove('hidden');netStatus('Mất kết nối. Hãy thử lại.');}}
   function netStart(other,night){if(!CHARS.some(c=>c.id===other))return;N.started=true;N.sentInput=null;N.target=null;N.correction=null;N.inputs=[];N.seq=0;N.dx=N.dy=0;N.last=0;N.lastRx=performance.now();isNight=!!night;startMatch('DUEL',other);if(N.role==='guest'){p1.x=WORLD_W-360;p2.x=360;p1.aim=Math.PI;p2.aim=0;cam.x=p1.x;cam.y=p1.y;}$n('netPanel').classList.add('hidden');$n('mRematch').classList.add('hidden');$n('mPractice').classList.add('hidden');$n('gTimeBtn').classList.add('hidden');$n('netPing').classList.remove('hidden');}
-  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:162});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==162){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(N.role==='guest'&&d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(N.role==='host'&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={seq:Number.isSafeInteger(d.seq)?d.seq:0,x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role==='guest'&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
+  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:170});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==170){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(false&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={seq:Number.isSafeInteger(d.seq)?d.seq:0,x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
   async function netOpen(role){
     if(N.role)return;
     const code=$n('netCode').value.trim().toUpperCase();
@@ -2682,7 +2682,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     netClose();$n('netPanel').classList.remove('hidden');N.role=role;
     const ticket={destroy:()=>{}};N.peer=ticket;
     $n('netHost').hidden=true;$n('netJoin').hidden=true;$n('netCode').readOnly=true;
-    netStatus('Đang kết nối máy chủ V16...');
+    netStatus('Đang kết nối máy chủ V17...');
     try{
       const cfg=await fetch('./online-config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Thiếu cấu hình');return r.json();});
       if(N.peer!==ticket)return;
@@ -2715,18 +2715,18 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function netApply(d){
     if(!d.a||!d.b||!d.fx)return;
     const now=performance.now(),oldHp=p1.hp,old1=p1,old2=p2,first=!N.target;
-    p1={...CHARS.find(c=>c.id===d.b.charId),...d.b,isBot:false};p2={...CHARS.find(c=>c.id===d.a.charId),...d.a,isBot:true};
+    const local=N.role==='host'?d.a:d.b,remote=N.role==='host'?d.b:d.a;p1={...CHARS.find(c=>c.id===local.charId),...local,isBot:false};p2={...CHARS.find(c=>c.id===remote.charId),...remote,isBot:true};
     N.target={at:now,a:{x:p1.x,y:p1.y},b:{x:p2.x,y:p2.y}};
     if(!first&&Math.hypot(old1.x-p1.x,old1.y-p1.y)<100){p1.x=old1.x;p1.y=old1.y;}
     if(!first&&Math.hypot(old2.x-p2.x,old2.y-p2.y)<100){p2.x=old2.x;p2.y=old2.y;}
-    function restore(v){if(!v||typeof v!=='object')return v;if(v.netOwner===1)return p2;if(v.netOwner===2)return p1;for(const k of Object.keys(v))v[k]=restore(v[k]);return v;}
+    function restore(v){if(!v||typeof v!=='object')return v;if(v.netOwner===1)return N.role==='host'?p1:p2;if(v.netOwner===2)return N.role==='host'?p2:p1;for(const k of Object.keys(v))v[k]=restore(v[k]);return v;}
     gFx=restore(d.fx);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:now-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(p1.hp<oldHp)SFX.hit();
     if(d.ended&&mode!=='END'){mode='END';cancelCharge();$n('modalTitle').textContent=p1.hp>0?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}
   }
   function netTick(now,dt){
     if(!N.started)return;
     if(now-N.lastRx>15000&&mode==='DUEL'){netLost();return;}
-    if(N.role==='guest'&&mode==='DUEL'){
+    if(N.role&&mode==='DUEL'){
       if(N.target){const f=1-Math.exp(-dt*28);p1.x+=(N.target.a.x-p1.x)*f;p1.y+=(N.target.a.y-p1.y)*f;p2.x+=(N.target.b.x-p2.x)*f;p2.y+=(N.target.b.y-p2.y)*f;}
       let x=0,y=0;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(joyPid!==null){x+=joyVec.x;y+=joyVec.y;}
       p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*Math.min(1,dt*12);cam.y+=(p1.y-cam.y)*Math.min(1,dt*12);cam.zoom=getCamZoom();
@@ -2734,14 +2734,14 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       const changed=!N.sentInput||Math.abs(x-N.sentInput.x)>.15||Math.abs(y-N.sentInput.y)>.15||input.hold!==N.sentInput.hold||input.atk!==N.sentInput.atk;
       if(now-N.last>=50||(changed&&now-N.last>=16)){N.last=now;N.sentInput=input;netSend(input);}
       if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now});}
-    }else if(N.role==='host'&&now-N.last>=50){N.last=now;netSnapshot();}
+    }
   }
   function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*(p2.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*(p2.slowTimer>0?.68:1)*(p2.stealthTimer>0?1.45:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
   let selectionMode=null;
   function showHome(){netClose();selectionMode=null;mode='LOBBY';$n('arena').classList.add('hidden');$n('lobby').classList.add('hidden');$n('home').classList.remove('hidden');}
   function openSelect(m){selectionMode=m;mode='LOBBY';$n('home').classList.add('hidden');$n('netPanel').classList.add('hidden');$n('lobby').classList.remove('hidden');$n('selectReady').disabled=false;roomStatus();resizePv();}
   function roomStatus(){const online=selectionMode==='ONLINE';$n('roomInfo').textContent=online?'Phòng '+N.room+' · '+(N.otherReady?'Đối thủ đã chọn tướng':'Đối thủ đang chọn tướng'):selectionMode==='DUEL'?'Đấu AI':'Phòng tập';$n('selectReady').textContent=online?(N.ready?'ĐANG CHỜ...':'SẴN SÀNG'):'VÀO TRẬN';$n('selectReady').disabled=online&&!!N.ready;}
-  function maybeStart(){if(N.role==='host'&&N.ready&&N.otherReady&&!N.started){netSend({t:'start',char:selectedId,night:isNight});netStart(N.otherReady,isNight);}}
+  function maybeStart(){}
   $n('homePractice').onclick=()=>openSelect('PRACTICE');$n('homeAI').onclick=()=>openSelect('DUEL');$n('homeOnline').onclick=()=>{$n('netPanel').classList.remove('hidden');netStatus('Tạo phòng hoặc nhập mã của bạn bè.');};
   $n('selectBack').onclick=showHome;$n('selectReady').onclick=()=>{if(selectionMode!=='ONLINE'){startMatch(selectionMode);return;}if(!N.conn?.open||N.ready)return;N.ready=true;netSend({t:'ready',char:selectedId});roomStatus();maybeStart();};
   $n('netHost').onclick=()=>netOpen('host');$n('netJoin').onclick=()=>netOpen('guest');$n('netCancel').onclick=showHome;
