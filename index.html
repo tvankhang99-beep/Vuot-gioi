@@ -831,9 +831,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
   rework('sang_hoang','Kim Quang: đánh thường trúng hồi 4 MP, giảm CD E 0.35s',[null,{desc:'Lướt tự do theo hướng kéo nút chiêu hoặc joystick. HOLD: lướt xa, giữ xoáy kéo địch.'},{name:'Hồi Quang',short:'Hồi Quang',desc:'Tự động dưới 30% HP: hồi 45% HP tối đa trong 5s, thêm 70 giáp. Cần đủ MP và hồi chiêu; không Tap/Hold.'}]);
   rework('khien','Giáp Tinh Thể: giảm 25% sát thương từ phía trước',[{desc:'Tap: ném khiên. HOLD: húc choáng 1.5s, dừng ngay khi chạm địch.'}]);
   rework('zuika_yasumi','Dòng Chảy Thích Ứng & Ẩn Thủy: trên nước tăng tốc 25%, hồi Q/E nhanh 30%, ẩn dáng',[{name:'Sóng Cuốn Áp Sát',short:'Sóng Cuốn',cd:6,desc:'Tap: sóng ngắn đẩy nhẹ, tạo vũng nước. Hold: kéo địch bằng luồng nước.'},{name:'Thủy Độ / Thủy Trảm',short:'Thủy Độ',cd:9.5,desc:'Lướt tạo vệt ẩm và sương; tái kích hoạt trong 3s để chém, choáng 0.6s và cộng Ẩm Tích.'},{name:'Giới Thủy giới thời',short:'Giới Thủy',desc:'Ngập toàn bản đồ 15s; R chuyển thành lướt định hướng mỗi 3s, xuyên địch gây sát thương.'}]);
-  rework('dryada_solari','Phấn Hoa: di chuyển rải phấn, tối đa 5 ấn, mỗi ấn tăng 8% sát thương chiêu',[{name:'Bụi Phấn Khóa Mana',short:'Khóa Mana',desc:'Vùng phấn 4s: địch mất máu bấm chiêu trong vùng bị hút 8 MP, nổ gai và khựng.'},{name:'Hàng Rễ',short:'Hàng Rễ',desc:'Rễ mọc tiến thẳng, gây sát thương, đẩy lùi và trói.'},{name:'Thụ Giới',short:'Thụ Giới',desc:'Cây 650 HP tồn tại 12s (Hold 15s), tăng giá chiêu địch 25%, giảm hồi MP 40%, làm chậm; phá cây kết thúc.'}]);
+  rework('dryada_solari','Phấn Hoa: đánh và chiêu trúng tích 1 ấn 8s, tối đa 5 ấn, mỗi ấn tăng 8% ST chiêu',[{name:'Bụi Phấn Bạo Nổ',short:'Bạo Nổ',desc:'Tầm 420, Tap 90 ST, HOLD 135 ST diện rộng, chậm 30% 1.5s.'},{name:'Hàng Rễ Truy Kích',short:'Hàng Rễ',desc:'Tầm 450, Tap 110 ST trói 1.2s, HOLD 155 ST trói 1.6s, ba hàng rễ.'},{name:'Thụ Giới Giáng Lâm',short:'Thụ Giới',desc:'Cây 300/400 HP, 8/10s, bán kính 300/380, mọc 80/110 ST, mỗi giây 20/30 ST và hồi 10/15 HP cho Solari trong vùng.'}]);
   rework('ngo_tu_thanh','Hóa Khói Phản Xạ: miễn vật lý 0.8s, CD 16s',[null,null,{name:'Màn Khói Đoạt Mệnh',short:'Đoạt Mệnh',desc:'Khóa mục tiêu trong 420 tầm, dịch chuyển ra sau lưng và gây 125 sát thương (Tap) hoặc 175 (Hold). Giữ hiệu ứng giảm tầm nhìn và tăng tốc 5s.'}]);
-  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 8, 30], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [8, 9, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 11, 23], "bogdan": [6, 16, 25]};
+  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 8, 30], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 11, 23], "bogdan": [6, 16, 25]};
   for (const c of CHARS) c.skills.forEach((sk,i)=>{sk.cd=balancedCD[c.id][i];});
   const STREAM = { y: 345, h: 118 };
   function riverCenter(x){return 404+112*Math.sin(2*Math.PI*x/WORLD_W);}
@@ -1307,9 +1307,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
       if(k===2){if(u.flood>0){ghost();if(lineHit(u,t,220,42)!==null)hit(t,100,'#00d4ff');shift(u,a,220);u.cds[2]=3;ring(u.x,u.y,70,'#00d4ff');}else{u.flood=15;u.cds[2]=3;ring(u.x,u.y,300,'#00d4ff');}return true;}
     }
     if(id==='dryada_solari'){
-      if(k===0){patchZone(fx,u,u.x+Math.cos(a)*110,u.y+Math.sin(a)*110,h?125:90,4,'manaPollen','#eab308');return true;}
-      if(k===1){for(let j=1;j<=6;j++){const z=patchZone(fx,u,u.x+Math.cos(a)*j*42,u.y+Math.sin(a)*j*42,30,1+j*.08,'rootLine','#84cc16');z.delay=j*.055;z.damage=h?120:90;}return true;}
-      if(k===2){fx.zones=fx.zones.filter(z=>z.kind!=='realm'||z.owner!==u);const z=patchZone(fx,u,WORLD_W/2,WORLD_H/2,900,h?15:12,'realm','#34d399');Object.assign(z,{hp:650,maxHp:650,tick:.4,dmg:0,root:0,heal:0});ring(z.x,z.y,900,'#34d399');return true;}
+      if(k===0){const speed=820;fx.proj.push({owner:u,x:u.x,y:u.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:h?58:25,color:'#eab308',dmg:h?135:90,life:420/speed,applySlow:1.5,solariSlow:.30,explodeR:h?110:65,glow:true});return true;}
+      if(k===1){for(const offset of (h?[-.28,0,.28]:[0]))for(let j=1;j<=10;j++){const ang=a+offset;const z=patchZone(fx,u,u.x+Math.cos(ang)*j*45,u.y+Math.sin(ang)*j*45,h?48:43,1+j*.045,'rootLine','#84cc16');Object.assign(z,{delay:j*.035,damage:h?155:110,root:h?1.6:1.2});}return true;}
+      if(k===2){fx.zones=fx.zones.filter(z=>z.kind!=='realm'||z.owner!==u);const x=clamp(u.x+Math.cos(a)*150,55,WORLD_W-55),y=clamp(u.y+Math.sin(a)*150,55,WORLD_H-55);const z=patchZone(fx,u,x,y,h?380:300,h?10:8,'realm','#34d399');Object.assign(z,{hp:h?400:300,maxHp:h?400:300,tick:1,dmg:h?30:20,heal:h?15:10,slow:h?.30:.20});ring(x,y,z.r,'#34d399');if(t&&dist(x,y,t.x,t.y)<=z.r)hit(t,h?110:80,'#34d399');return true;}
     }
     if(id==='ngo_tu_thanh'&&k===2){if(t&&t.hp>0&&dist(u.x,u.y,t.x,t.y)<=420){
       ghost();const back=(Number.isFinite(t.aim)?t.aim:Math.atan2(u.y-t.y,u.x-t.x))+Math.PI;const gap=(u.radius||19)+(t.radius||20)+8;
@@ -1789,7 +1789,7 @@ for (const k in FIGS) { const u = "data:image/svg+xml;charset=utf-8," + encodeUR
   const oldFxDraw=drawFxLayers;drawFxLayers=function(g,fx,night){const t=performance.now()/1000;g.save();for(const z of fx.zones){if(z.kind==='realm')continue;const col=z.stroke||'#7dd3fc',r=z.r;g.globalAlpha=.33;const grad=g.createRadialGradient(z.x,z.y,0,z.x,z.y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(z.x-r,z.y-r,r*2,r*2);g.globalAlpha=.8;g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([5,10]);g.beginPath();g.arc(z.x,z.y,r*.83,t,t+7);g.stroke();g.setLineDash([]);for(let i=0;i<(quality===0?5:12);i++){let a=i*6.283/12+t*(z.kind==='magnet'?-2:1);let x=z.x+Math.cos(a)*r*.73,y=z.y+Math.sin(a)*r*.73;g.fillStyle=col;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}}
     g.globalAlpha=1;g.globalCompositeOperation='lighter';for(const p of fx.proj){const col=p.color||'#7dd3fc',r=Math.min(p.r*2.1+8,150),a=Math.atan2(p.vy,p.vx);g.save();g.translate(p.x,p.y);g.rotate(a);let grad=g.createLinearGradient(-r*2.6,0,r,0);grad.addColorStop(0,'transparent');grad.addColorStop(.7,col);grad.addColorStop(1,'#fff');g.fillStyle=grad;g.globalAlpha=.75;g.beginPath();g.moveTo(-r*2.6,0);g.quadraticCurveTo(-r*.3,-r*.8,r*.5,-r*.4);g.quadraticCurveTo(r*1.3,0,r*.5,r*.4);g.quadraticCurveTo(-r*.3,r*.8,-r*2.6,0);g.fill();g.restore();}
     for(const s of fx.slashes){g.globalAlpha=.24*clamp(s.life/s.maxLife,0,1);g.strokeStyle=s.color;g.lineWidth=s.width*3;g.beginPath();g.arc(s.x,s.y,s.r,s.angle-1.05,s.angle+1.05);g.stroke();}for(const r of fx.rings){g.globalAlpha=.23*clamp(r.life/r.maxLife,0,1);g.strokeStyle=r.color;g.lineWidth=(r.width||4)*3;g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.stroke();}g.restore();const rz=fx.zones.filter(z=>z.kind==='realm');oldFxDraw(g,rz.length?Object.assign({},fx,{zones:fx.zones.filter(z=>z.kind!=='realm')}):fx,night);for(const z of rz)drawRealm(g,z,t,night);};
-function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.min(1,z.life/0.8);g.save();g.globalAlpha=.16*k+.03*Math.sin(t*2)*k;g.fillStyle='#16a34a';g.fillRect(-200,-200,WORLD_W+400,WORLD_H+400);g.globalAlpha=.5*k;g.strokeStyle='#4ade80';g.lineWidth=2;const cx=z.x,cy=z.y;for(let i=0;i<14;i++){const a=i*Math.PI*2/14+t*.12;g.beginPath();g.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=9;s++){const r=s*95,aa=a+Math.sin(s*1.3+i+t)*.12;px=cx+Math.cos(aa)*r;py=cy+Math.sin(aa)*r*.9;g.lineTo(px,py);}g.stroke();}g.globalAlpha=.7*k;g.strokeStyle='#a3e635';g.lineWidth=3;g.setLineDash([10,16]);for(const rr of [230,420,640]){g.beginPath();g.arc(cx,cy,rr,t*.3,t*.3+7);g.stroke();}g.setLineDash([]);g.globalAlpha=.88*k;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(cx+14,cy+30,86,40,0,0,7);g.fill();g.fillStyle='#5b4326';g.fillRect(cx-13,cy-34,26,64);g.fillStyle='#3f2d18';g.fillRect(cx+2,cy-34,11,64);for(let i=0;i<16;i++){const a=i*2.4,r=26+(i%5)*13;const x=cx+Math.cos(a)*r,y=cy-52+Math.sin(a)*r*.75,rr=24+(i%4)*5;const gr=g.createRadialGradient(x-6,y-6,2,x,y,rr);gr.addColorStop(0,night?'#4d8f5c':'#86c25a');gr.addColorStop(1,night?'#1b4a33':'#2f7a3d');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill();}g.fillStyle='#fde047';g.globalAlpha=.8*k;for(let i=0;i<10;i++){const a=t*.8+i*.63;g.beginPath();g.arc(cx+Math.cos(a)*(60+i*5),cy-50+Math.sin(a*1.3)*50,2.2,0,7);g.fill();}g.restore();}
+function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.min(1,z.life/0.8);g.save();g.globalAlpha=.16*k+.03*Math.sin(t*2)*k;g.fillStyle='#16a34a';g.beginPath();g.arc(z.x,z.y,z.r,0,Math.PI*2);g.fill();g.globalAlpha=.5*k;g.strokeStyle='#4ade80';g.lineWidth=2;const cx=z.x,cy=z.y;for(let i=0;i<14;i++){const a=i*Math.PI*2/14+t*.12;g.beginPath();g.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=9;s++){const r=s*z.r/9,aa=a+Math.sin(s*1.3+i+t)*.12;px=cx+Math.cos(aa)*r;py=cy+Math.sin(aa)*r*.9;g.lineTo(px,py);}g.stroke();}g.globalAlpha=.7*k;g.strokeStyle='#a3e635';g.lineWidth=3;g.setLineDash([10,16]);for(const rr of [z.r*.35,z.r*.7,z.r]){g.beginPath();g.arc(cx,cy,rr,t*.3,t*.3+7);g.stroke();}g.setLineDash([]);g.globalAlpha=.88*k;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(cx+14,cy+30,86,40,0,0,7);g.fill();g.fillStyle='#5b4326';g.fillRect(cx-13,cy-34,26,64);g.fillStyle='#3f2d18';g.fillRect(cx+2,cy-34,11,64);for(let i=0;i<16;i++){const a=i*2.4,r=26+(i%5)*13;const x=cx+Math.cos(a)*r,y=cy-52+Math.sin(a)*r*.75,rr=24+(i%4)*5;const gr=g.createRadialGradient(x-6,y-6,2,x,y,rr);gr.addColorStop(0,night?'#4d8f5c':'#86c25a');gr.addColorStop(1,night?'#1b4a33':'#2f7a3d');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill();}g.fillStyle='#fde047';g.globalAlpha=.8*k;for(let i=0;i<10;i++){const a=t*.8+i*.63;g.beginPath();g.arc(cx+Math.cos(a)*(60+i*5),cy-50+Math.sin(a*1.3)*50,2.2,0,7);g.fill();}g.restore();}
 
 
   // v14.3: purely visual overlay; never modifies combat state.
@@ -2124,6 +2124,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     }
     { const atk = target === p1 ? p2 : p1; if (atk && atk.dmgMul) dmg *= atk.dmgMul; }
     target.hp = Math.max(0, target.hp - dmg);
+    if(attacker?.charId==='dryada_solari'&&dmg>0){target.pollen=Math.min(5,(target.pollen||0)+1);target.pollenTime=8;}
     autoHoiQuang(target);
     target.flashTimer = 0.12;
     addParticles(gFx, target.x, target.y, color, 9, 100, 0.35, 3);
@@ -2160,7 +2161,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function autoHoiQuang(f) {
     if (!f || f.charId !== 'sang_hoang' || f.hp <= 0 || f.hp >= f.maxHp*.30 || f.hoiQuangTimer > 0 || f.cds[2] > .05 || (mode !== 'DUEL' && mode !== 'PRACTICE')) return;
     const realm=gFx.zones.some(z=>z.kind==='realm'&&z.owner!==f&&z.hp>0);
-    const cost=Math.ceil(f.skills[2].mp*(realm?1.25:1));
+    const cost=Math.ceil(f.skills[2].mp);
     if(f.mp<cost)return;
     f.mp-=cost; f.cds[2]=f.skills[2].cd;
     castSkillFx(gFx,f,f===p1?p2:p1,2,()=>{},false);
@@ -2179,7 +2180,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if(user.charId==='ngo_tu_thanh'&&slot===2){const target=user===p1?p2:p1;if(!target||target.hp<=0||dist(user.x,user.y,target.x,target.y)>420||target.followSmoke>0){if(!user.isBot)toast('Không có mục tiêu trong tầm!','#fb7185');return;}}
     const recast=user.charId==='zuika_yasumi'&&((slot===1&&user.waterRecast>0)||(slot===2&&user.flood>0));
     const realm=gFx.zones.some(z=>z.kind==='realm'&&z.owner!==user&&z.hp>0);
-    const cost = recast?0:Math.ceil(sk.mp*(isHold&&!(user.charId==='zuika_yasumi'&&slot>0)&&!(user.charId==='ngo_tu_thanh'&&slot===2)?1.4:1)*(realm?1.25:1));
+    const cost = recast?0:Math.ceil(sk.mp*(isHold&&!(user.charId==='zuika_yasumi'&&slot>0)&&!(user.charId==='ngo_tu_thanh'&&slot===2)?1.4:1));
     if (user.mp < cost) { if (!user.isBot) { flashBtn(btnId, "flash-err"); toast(`Thiếu MP (${Math.floor(user.mp)}/${sk.mp})`, "#38bdf8"); SFX.err(); } return; }
     try {
       const opp = user === p1 ? p2 : p1;
@@ -2415,7 +2416,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           if (joyPid !== null) { mx += joyVec.x; my += joyVec.y; }
           const ml = Math.hypot(mx, my);
           if (ml > 0.05 && p1.stunTimer <= 0 && p1.rootTimer <= 0) {
-            const sp = p1.speed * (p1.smokeBuffTimer>0?1.3:1) * (charge.active ? 0.78 : 1) * (p1.slowTimer > 0 ? 0.68 : 1) * (p1.stealthTimer > 0 ? 1.45 : 1) * waterSpeed(p1);
+            const sp = p1.speed * (p1.smokeBuffTimer>0?1.3:1) * (charge.active ? 0.78 : 1) * Math.min(p1.slowTimer>0?.68:1,p1.solariSlowTimer>0?1-p1.solariSlowAmount:1) * (p1.stealthTimer > 0 ? 1.45 : 1) * waterSpeed(p1);
             p1.vx = (mx / ml) * sp; p1.vy = (my / ml) * sp;
             terrainMove(p1,clamp(p1.x+p1.vx*dt,34,WORLD_W-34),clamp(p1.y+p1.vy*dt,34,WORLD_H-34));
           } else { p1.vx = 0; p1.vy = 0; }
@@ -2444,17 +2445,17 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
               p2.aiDy = Math.sin(p2.aim) * push + (Math.random() - 0.5) * 0.9;
             }
             const bl = Math.hypot(p2.aiDx, p2.aiDy) || 1;
-            p2.vx = (p2.aiDx / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * (p2.slowTimer>0?.68:1) * waterSpeed(p2); p2.vy = (p2.aiDy / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * (p2.slowTimer>0?.68:1) * waterSpeed(p2);
+            p2.vx = (p2.aiDx / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2); p2.vy = (p2.aiDy / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2);
             terrainMove(p2,clamp(p2.x+p2.vx*dt,38,WORLD_W-38),clamp(p2.y+p2.vy*dt,38,WORLD_H-38));
             if (!(p1.followSmoke>0)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < p2.atkRange + 40) tryAttack(p2);
             if (!(p1.followSmoke>0)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < 340 && Math.random() < 0.015) tryCastSkill(p2, Math.floor(Math.random() * 3), Math.random() < 0.35);
           }
 
           for (const f of [p1, p2]) {
-            for(const key of ['smokeCd','smokeImmune','waterRecast','flood','pollenTime','pollenDrop']){const was=f[key]||0;f[key]=Math.max(0,was-dt);if(was>0&&f[key]===0){if(key==='waterRecast')f.cds[1]=f.skills[1].cd;if(key==='flood')f.cds[2]=f.skills[2].cd;if(key==='pollenTime')f.pollen=0;}}
+            for(const key of ['smokeCd','smokeImmune','waterRecast','flood','pollenTime','pollenDrop','solariSlowTimer']){const was=f[key]||0;f[key]=Math.max(0,was-dt);if(was>0&&f[key]===0){if(key==='waterRecast')f.cds[1]=f.skills[1].cd;if(key==='flood')f.cds[2]=f.skills[2].cd;if(key==='pollenTime')f.pollen=0;}}
             autoHoiQuang(f);
             if(f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
-            if(f.charId==='dryada_solari'&&Math.hypot(f.vx,f.vy)>10&&(f.pollenDrop||0)<=0){f.pollenDrop=.35;patchZone(gFx,f,f.x,f.y,32,4,'pollen','#eab308');}
+            
             f.cds = f.cds.map((v,i) => Math.max(0, v - dt*(f.charId==='zuika_yasumi'&&f.inWater&&i<2?1.3:1)));
             f.atkCdLeft = Math.max(0, f.atkCdLeft - dt);
             f.recoil = Math.max(0, f.recoil - dt * 5);
@@ -2474,7 +2475,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             f.zTarget = f.loiVucTimer > 0 ? 22 : 0;
             f.z += (f.zTarget - f.z) * Math.min(1, dt * 8);
             f.inWater = inStream(f.x,f.y)||gFx.zones.some(z=>z.kind==='wet'&&dist(z.x,z.y,f.x,f.y)<z.r)||p1.flood>0||p2.flood>0;
-            f.mp = Math.min(f.maxMp, f.mp + f.mpRegen * 0.5 * dt * (mode === "PRACTICE" ? 2.5 : 1) * (f.charId === "zuika_yasumi" && f.inWater ? 1.5 : 1) * (gFx.zones.some(z=>z.kind==="realm"&&z.owner!==f&&z.hp>0)?.6:1));
+            f.mp = Math.min(f.maxMp, f.mp + f.mpRegen * 0.5 * dt * (mode === "PRACTICE" ? 2.5 : 1) * (f.charId === "zuika_yasumi" && f.inWater ? 1.5 : 1));
           }
 
           // Projectiles
@@ -2500,7 +2501,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
               if (pr.pierce || pr.boomerang) pr.hitDone = true;
               applyDmg(tgt, pr.dmg, pr.color, !!pr.physical); if(pr.basic&&pr.owner.charId==="sang_hoang"){pr.owner.mp=Math.min(pr.owner.maxMp,pr.owner.mp+4);pr.owner.cds[1]=Math.max(0,pr.owner.cds[1]-.35);}
               if (pr.applyBurn) tgt.burnTimer = Math.max(tgt.burnTimer, pr.applyBurn);
-              if (pr.applySlow) tgt.slowTimer = Math.max(tgt.slowTimer, pr.applySlow);
+              if(pr.solariSlow){tgt.solariSlowTimer=Math.max(tgt.solariSlowTimer||0,pr.applySlow);tgt.solariSlowAmount=pr.solariSlow;}else if (pr.applySlow) tgt.slowTimer = Math.max(tgt.slowTimer, pr.applySlow);
               if (pr.pull) {
                 const pa = Math.atan2(pr.owner.y - tgt.y, pr.owner.x - tgt.x);
                 tgt.x = clamp(tgt.x + Math.cos(pa) * 95, 40, WORLD_W - 40);
@@ -2520,8 +2521,8 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             const z = gFx.zones[i]; z.life -= dt; if(z.followOwner){z.x=z.owner.x;z.y=z.owner.y;}
             const tgt = z.owner === p1 ? p2 : p1;
             if(z.kind==='pollen'){if(dist(z.x,z.y,tgt.x,tgt.y)<z.r+tgt.radius){tgt.pollen=Math.min(5,(tgt.pollen||0)+1);tgt.pollenTime=8;z.life=0;addFloat(gFx,tgt.x,tgt.y-40,'PHẤN HOA '+tgt.pollen,'#fde047');}}
-            else if(z.kind==='rootLine'){z.delay-=dt;if(z.delay<=0&&!z.hit&&dist(z.x,z.y,tgt.x,tgt.y)<z.r+tgt.radius){z.hit=true;for(const zz of gFx.zones)if(zz.kind==='rootLine'&&zz.owner===z.owner)zz.hit=true;applyDmg(tgt,z.damage,'#84cc16');tgt.rootTimer=1.2;shift(tgt,z.owner.aim,65);}}
-            else if(z.kind==='realm'){if(z.hp<=0)z.life=0;else tgt.slowTimer=Math.max(tgt.slowTimer,.2);
+            else if(z.kind==='rootLine'){z.delay-=dt;if(z.delay<=0&&!z.hit&&dist(z.x,z.y,tgt.x,tgt.y)<z.r+tgt.radius){z.hit=true;for(const zz of gFx.zones)if(zz.kind==='rootLine'&&zz.owner===z.owner)zz.hit=true;applyDmg(tgt,z.damage,'#84cc16');tgt.rootTimer=Math.max(tgt.rootTimer,z.root||1.2);}}
+            else if(z.kind==='realm'){if(z.hp<=0||z.life<=0)z.life=0;else{const inside=dist(z.x,z.y,tgt.x,tgt.y)<=z.r;if(inside){tgt.solariSlowTimer=.12;tgt.solariSlowAmount=z.slow;}z.tick-=dt;if(z.tick<=1e-8){z.tick+=1;if(inside)applyDmg(tgt,z.dmg,'#34d399');if(dist(z.x,z.y,z.owner.x,z.owner.y)<=z.r)z.owner.hp=Math.min(z.owner.maxHp,z.owner.hp+z.heal);}}
             } else if (z.kind === "storm") {
               z.x = z.owner.x; z.y = z.owner.y; z.tick -= dt;
               if (z.tick <= 0) {
@@ -2736,7 +2737,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now});}
     }
   }
-  function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*(p2.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*(p2.slowTimer>0?.68:1)*(p2.stealthTimer>0?1.45:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
+  function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*(p2.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1)*(p2.stealthTimer>0?1.45:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
   let selectionMode=null;
   function showHome(){netClose();selectionMode=null;mode='LOBBY';$n('arena').classList.add('hidden');$n('lobby').classList.add('hidden');$n('home').classList.remove('hidden');}
   function openSelect(m){selectionMode=m;mode='LOBBY';$n('home').classList.add('hidden');$n('netPanel').classList.add('hidden');$n('lobby').classList.remove('hidden');$n('selectReady').disabled=false;roomStatus();resizePv();}
