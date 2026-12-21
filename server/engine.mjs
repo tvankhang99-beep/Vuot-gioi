@@ -1,0 +1,27 @@
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const a=script.indexOf('  function loop(now)'),b=script.indexOf('          for (const f of [p1, p2]) {',a),c=script.indexOf('          updateFx(gFx, dt);',b);
+if(Math.min(a,b,c)<0)throw Error('Missing combat anchors');
+const source=script.slice(0,a).replace('(() => {','return (() => {')+`
+const N={role:'host',remote:{}};const $n=id=>document.getElementById(id);
+function netClose(){} function netSend(){}
+SFX.on=false;
+const inputs=[{},{}];
+getSafeAimAngle=(u)=>safeNum(inputs[u===p1?0:1].aim,u.aim);
+function start(a,b){selectedId=a;startMatch('DUEL',b);p2.isBot=false;inputs[0]={aim:0};inputs[1]={aim:Math.PI};}
+function command(i,d){if(mode!=='DUEL'||!p1||!p2||![0,1].includes(i))return;const u=i===0?p1:p2;
+if(d.t==='input')inputs[i]={x:clamp(safeNum(d.x),-1,1),y:clamp(safeNum(d.y),-1,1),aim:safeNum(d.aim,u.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};
+else if(d.t==='atk'){inputs[i].aim=safeNum(d.aim,u.aim);tryAttack(u);}
+else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(u,d.slot,d.hold===true,safeNum(d.aim,u.aim));}
+function tick(dt){if(mode!=='DUEL')return;dt=clamp(dt,.001,.05);roundTime+=dt;gFx.hitstop=0;
+for(const [i,f] of [p1,p2].entries()){const r=inputs[i],fresh=performance.now()-(r.at||0)<500,x=fresh?safeNum(r.x):0,y=fresh?safeNum(r.y):0,l=Math.hypot(x,y);f.aim=safeNum(r.aim,f.aim);
+if(l>.05&&f.stunTimer<=0&&f.rootTimer<=0){const sp=f.speed*(f.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*(f.slowTimer>0?.68:1)*(f.stealthTimer>0?1.45:1)*waterSpeed(f);f.vx=x/l*sp;f.vy=y/l*sp;terrainMove(f,clamp(f.x+f.vx*dt,34,WORLD_W-34),clamp(f.y+f.vy*dt,34,WORLD_H-34));}else f.vx=f.vy=0;if(fresh&&r.atk)tryAttack(f);}
+`+script.slice(b,c+'          updateFx(gFx, dt);'.length)+`
+if(p1.hp<=0||p2.hp<=0)mode='END';}
+function snapshot(){const fx={...gFx,iceQueue:[],particles:gFx.particles.slice(-12)};const clean=JSON.parse(JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));return {t:'state',a:p1,b:p2,fx:clean,obstacles,roundTime,ended:mode==='END'};}
+return {ids:CHARS.map(c=>c.id),start,command,tick,snapshot};})();`;
+const factory=new Function('document','window','Image','performance','setTimeout',source);
+const noop=()=>{};
+function el(){return {style:{setProperty:noop},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,appendChild:noop,prepend:noop,querySelector:()=>el(),getContext:()=>({}),getBoundingClientRect:()=>({width:800,height:450}),parentElement:{getBoundingClientRect:()=>({width:800,height:450})}};}
+export function makeMatch(clock=()=>performance.now()){const nodes=new Map(),document={getElementById:id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);},createElement:el,querySelector:el,querySelectorAll:()=>[],documentElement:el,addEventListener:noop},window={innerWidth:800,innerHeight:450,devicePixelRatio:1,addEventListener:noop,matchMedia:()=>({matches:true,addEventListener:noop})};return factory(document,window,class {},{now:clock},noop);}
