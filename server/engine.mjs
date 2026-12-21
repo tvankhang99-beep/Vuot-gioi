@@ -4,7 +4,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const a=script.indexOf('  function loop(now)'),b=script.indexOf('          for (const f of [p1, p2]) {',a),c=script.indexOf('          updateFx(gFx, dt);',b);
 if(Math.min(a,b,c)<0)throw Error('Missing combat anchors');
 const source=script.slice(0,a).replace('(() => {','return (() => {').replace('const msg = ','throw new Error(label + ": " + (err?.message || err));\n    const msg = ')+`
-const N={role:'host',remote:{}};const $n=id=>document.getElementById(id);
+const N={role:null,remote:{}};const $n=id=>document.getElementById(id);
 function netClose(){} function netSend(){}
 SFX.on=false;
 const inputs=[{},{}];
