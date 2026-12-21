@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b14">
-<title>VƯỢT GIỚI V16.1 — Trại Kiểm Lâm &amp; Đập Cũ</title>
+<title>VƯỢT GIỚI V16.2 — Trại Kiểm Lâm &amp; Đập Cũ</title>
 <style>
   :root {
     --bg: #070b14;
@@ -457,11 +457,11 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
 <body>
 
 <!-- ===== SẢNH CHỌN TƯỚNG & LIVE PREVIEW ===== -->
-<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V16.1 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
+<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V16.2 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
 <section id="lobby" class="hidden">
   <header class="lobby-head">
     <div class="brand">
-      <h1>VƯỢT GIỚI V16.1 · ANIME</h1>
+      <h1>VƯỢT GIỚI V16.2 · ANIME</h1>
       <small>ANIME EDITION · 8 TƯỚNG · TRẠI KIỂM LÂM</small>
     </div>
     <div class="lobby-tools">
@@ -2666,15 +2666,15 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     requestAnimationFrame(loop);
   }
 
-  // V16.1: host-authoritative online duel. Guest sends inputs, never damage.
+  // V16.2: host-authoritative online duel. Guest sends inputs, never damage.
   const N={role:null,peer:null,conn:null,last:0,remote:{},lastRx:0,started:false};
   const $n=id=>document.getElementById(id);
   function netStatus(s){$n('netStatus').textContent=s;}
   function netSend(d){if(N.conn?.open)try{N.conn.send(d);}catch(e){netStatus('Loi gui du lieu: '+e.message);}}
   function netClose(){$n('netHost').hidden=false;$n('netJoin').hidden=false;$n('netCode').readOnly=false;const c=N.conn,p=N.peer;N.role=null;N.conn=null;N.peer=null;N.started=false;N.remote={};N.ready=false;N.otherReady=null;N.room=null;if(c)c.close();if(p)p.destroy();$n('netPanel').classList.add('hidden');}
   function netLost(){if(!N.role)return;const was=N.started;netClose();if(was){mode='END';$n('modalTitle').textContent='Mất kết nối';$n('modalDesc').textContent='Đối thủ đã rời phòng hoặc mạng bị gián đoạn.';$n('modal').classList.remove('hidden');}else{showHome();$n('netPanel').classList.remove('hidden');netStatus('Mất kết nối. Hãy thử lại.');}}
-  function netStart(other,night){if(!CHARS.some(c=>c.id===other))return;N.started=true;N.target=null;N.correction=null;N.inputs=[];N.seq=0;N.dx=N.dy=0;N.last=0;N.lastRx=performance.now();isNight=!!night;startMatch('DUEL',other);if(N.role==='guest'){p1.x=WORLD_W-360;p2.x=360;p1.aim=Math.PI;p2.aim=0;cam.x=p1.x;cam.y=p1.y;}$n('netPanel').classList.add('hidden');$n('mRematch').classList.add('hidden');$n('mPractice').classList.add('hidden');$n('gTimeBtn').classList.add('hidden');$n('netPing').classList.remove('hidden');}
-  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:160});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==160){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(N.role==='guest'&&d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(N.role==='host'&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={seq:Number.isSafeInteger(d.seq)?d.seq:0,x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role==='guest'&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
+  function netStart(other,night){if(!CHARS.some(c=>c.id===other))return;N.started=true;N.sentInput=null;N.target=null;N.correction=null;N.inputs=[];N.seq=0;N.dx=N.dy=0;N.last=0;N.lastRx=performance.now();isNight=!!night;startMatch('DUEL',other);if(N.role==='guest'){p1.x=WORLD_W-360;p2.x=360;p1.aim=Math.PI;p2.aim=0;cam.x=p1.x;cam.y=p1.y;}$n('netPanel').classList.add('hidden');$n('mRematch').classList.add('hidden');$n('mPractice').classList.add('hidden');$n('gTimeBtn').classList.add('hidden');$n('netPing').classList.remove('hidden');}
+  function netBind(c,alreadyOpen=false){N.conn=c;const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:162});};c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});c.on('data',d=>{if(N.conn!==c||!d||typeof d!=='object')return;N.lastRx=performance.now();if(d.t==='hello'&&!N.started){if(d.v!==162){netLost();return;}}else if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();maybeStart();}else if(N.role==='guest'&&d.t==='start'&&!N.started&&N.ready&&d.char===N.otherReady){netStart(d.char,d.night);}else if(N.role==='host'&&N.started&&mode==='DUEL'){if(d.t==='input'){N.remote={seq:Number.isSafeInteger(d.seq)?d.seq:0,x:clamp(d.x,-1,1),y:clamp(d.y,-1,1),aim:safeNum(d.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};}else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(p2,d.slot,d.hold===true,safeNum(d.aim));else if(d.t==='atk'){N.remote.aim=safeNum(d.aim);tryAttack(p2);}else if(d.t==='ping')netSend({t:'pong',at:d.at});}else if(N.role==='guest'&&N.started){if(d.t==='state')netApply(d);else if(d.t==='pong')$n('netPing').textContent=Math.round(performance.now()-d.at)+' ms';}});if(alreadyOpen||c.open)onOpen();}
   async function netOpen(role){
     if(N.role)return;
     const code=$n('netCode').value.trim().toUpperCase();
@@ -2689,7 +2689,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       if(!/^wss:\/\//.test(cfg.endpoint||''))throw Error('Máy chủ WebSocket chưa được triển khai');
       const ws=new WebSocket(cfg.endpoint);ticket.destroy=()=>ws.close();
       const events={};let connected=false;
-      const c={open:false,on:(k,f)=>{(events[k]||(events[k]=[])).push(f);},send:d=>{if(ws.readyState===1)ws.send(JSON.stringify({op:'relay',data:d}));},close:()=>ws.close()};
+      const c={open:false,on:(k,f)=>{(events[k]||(events[k]=[])).push(f);},send:d=>{if(ws.readyState===1&&(!['state','input'].includes(d.t)||ws.bufferedAmount<32768))ws.send(JSON.stringify({op:'relay',data:d}));},close:()=>ws.close()};
       const emit=(k,d)=>(events[k]||[]).forEach(f=>f(d));
       const fail=msg=>{if(N.peer!==ticket)return;netClose();$n('netPanel').classList.remove('hidden');netStatus(msg);};
       ws.onopen=()=>{if(N.peer!==ticket)return;ws.send(JSON.stringify({op:role==='host'?'create':'join',code}));};
@@ -2705,33 +2705,35 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       setTimeout(()=>{if(N.peer===ticket&&ws.readyState!==1)fail('Máy chủ không phản hồi.');},60000);
     }catch(e){if(N.peer!==ticket)return;netClose();$n('netPanel').classList.remove('hidden');netStatus(e.message);}
   }
-  function netSnapshot(){const fx={...gFx,iceQueue:[]};const clean=JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v);const art=(castArt.get(gFx)||[]).map(v=>({...v,start:performance.now()-v.start}));netSend({t:'state',a:p1,b:p2,fx:JSON.parse(clean),art,obstacles,roundTime,ended:mode==='END',ack:N.remote.seq||0});}
+  function netSnapshot(){
+    const fx={...gFx,iceQueue:[],particles:gFx.particles.slice(-12),ghosts:gFx.ghosts.slice(-8),floats:gFx.floats.slice(-12)};
+    const clean=JSON.parse(JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));
+    const art=(castArt.get(gFx)||[]).map(v=>({...v,start:performance.now()-v.start}));
+    function compact(p){const def=CHARS.find(c=>c.id===p.charId)||{};return Object.fromEntries(Object.entries(p).filter(([k,v])=>k==='charId'||v!==def[k]));}
+    netSend({t:'state',a:compact(p1),b:compact(p2),fx:clean,art,obstacles,roundTime,ended:mode==='END'});
+  }
   function netApply(d){
     if(!d.a||!d.b||!d.fx)return;
-    const oldHp=p1.hp,now=performance.now(),oldX=p1.x,oldY=p1.y,enemyX=p2.x,enemyY=p2.y;
-    const first=!N.target;N.target={x:d.a.x,y:d.a.y,vx:d.a.vx||0,vy:d.a.vy||0,at:now};
-    const auth={...d.b,isBot:false};p1=auth;p2={...d.a,isBot:true};
-    // Reconcile local movement using inputs not yet processed by the host.
-    N.inputs=(N.inputs||[]).filter(v=>v.seq>(d.ack||0)).slice(-60);
-    for(const v of N.inputs){if(p1.stunTimer<=0&&p1.rootTimer<=0)terrainMove(p1,clamp(p1.x+v.dx,34,WORLD_W-34),clamp(p1.y+v.dy,34,WORLD_H-34));}
-    const err=Math.hypot(oldX-p1.x,oldY-p1.y);
-    if(!first&&err<160&&p1.stunTimer<=0&&p1.rootTimer<=0){const x=p1.x,y=p1.y;p1.x=oldX;p1.y=oldY;N.correction={x:x-oldX,y:y-oldY};}else N.correction={x:0,y:0};
-    if(!first&&Math.hypot(enemyX-p2.x,enemyY-p2.y)<180){p2.x=enemyX;p2.y=enemyY;}
-    gFx=JSON.parse(JSON.stringify(d.fx),(k,v)=>v?.netOwner===1?p2:v?.netOwner===2?p1:v);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:now-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(p1.hp<oldHp)SFX.hit();
+    const now=performance.now(),oldHp=p1.hp,old1=p1,old2=p2,first=!N.target;
+    p1={...CHARS.find(c=>c.id===d.b.charId),...d.b,isBot:false};p2={...CHARS.find(c=>c.id===d.a.charId),...d.a,isBot:true};
+    N.target={at:now,a:{x:p1.x,y:p1.y},b:{x:p2.x,y:p2.y}};
+    if(!first&&Math.hypot(old1.x-p1.x,old1.y-p1.y)<100){p1.x=old1.x;p1.y=old1.y;}
+    if(!first&&Math.hypot(old2.x-p2.x,old2.y-p2.y)<100){p2.x=old2.x;p2.y=old2.y;}
+    function restore(v){if(!v||typeof v!=='object')return v;if(v.netOwner===1)return p2;if(v.netOwner===2)return p1;for(const k of Object.keys(v))v[k]=restore(v[k]);return v;}
+    gFx=restore(d.fx);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:now-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(p1.hp<oldHp)SFX.hit();
     if(d.ended&&mode!=='END'){mode='END';cancelCharge();$n('modalTitle').textContent=p1.hp>0?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}
   }
   function netTick(now,dt){
     if(!N.started)return;
     if(now-N.lastRx>15000&&mode==='DUEL'){netLost();return;}
     if(N.role==='guest'&&mode==='DUEL'){
+      if(N.target){const f=1-Math.exp(-dt*28);p1.x+=(N.target.a.x-p1.x)*f;p1.y+=(N.target.a.y-p1.y)*f;p2.x+=(N.target.b.x-p2.x)*f;p2.y+=(N.target.b.y-p2.y)*f;}
       let x=0,y=0;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(joyPid!==null){x+=joyVec.x;y+=joyVec.y;}
-      const len=Math.hypot(x,y),ox=p1.x,oy=p1.y;
-      if(len>.05&&p1.stunTimer<=0&&p1.rootTimer<=0){const sp=p1.speed*(p1.smokeBuffTimer>0?1.3:1)*(charge.active?.78:1)*(p1.slowTimer>0?.68:1)*(p1.stealthTimer>0?1.45:1)*waterSpeed(p1);p1.vx=x/len*sp;p1.vy=y/len*sp;terrainMove(p1,clamp(p1.x+p1.vx*dt,34,WORLD_W-34),clamp(p1.y+p1.vy*dt,34,WORLD_H-34));}else p1.vx=p1.vy=0;
-      N.dx=(N.dx||0)+p1.x-ox;N.dy=(N.dy||0)+p1.y-oy;
-      if(N.correction){const f=Math.min(1,dt*10),cx=N.correction.x*f,cy=N.correction.y*f;terrainMove(p1,p1.x+cx,p1.y+cy);N.correction.x-=cx;N.correction.y-=cy;}
-      if(N.target){const t=N.target,age=Math.min(.09,(now-t.at)/1000),f=Math.min(1,dt*18);p2.x+=(t.x+t.vx*age-p2.x)*f;p2.y+=(t.y+t.vy*age-p2.y)*f;}
-      p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*Math.min(1,dt*10);cam.y+=(p1.y-cam.y)*Math.min(1,dt*10);cam.zoom=getCamZoom();
-      if(now-N.last>=33){N.last=now;N.seq=(N.seq||0)+1;(N.inputs||(N.inputs=[])).push({seq:N.seq,dx:N.dx,dy:N.dy});if(N.inputs.length>60)N.inputs.shift();N.dx=N.dy=0;netSend({t:'input',seq:N.seq,x,y,aim:p1.aim,hold:charge.active,atk:mouse.down});if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now});}}
+      p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*Math.min(1,dt*12);cam.y+=(p1.y-cam.y)*Math.min(1,dt*12);cam.zoom=getCamZoom();
+      const input={t:'input',x,y,aim:p1.aim,hold:charge.active,atk:mouse.down};
+      const changed=!N.sentInput||Math.abs(x-N.sentInput.x)>.15||Math.abs(y-N.sentInput.y)>.15||input.hold!==N.sentInput.hold||input.atk!==N.sentInput.atk;
+      if(now-N.last>=50||(changed&&now-N.last>=16)){N.last=now;N.sentInput=input;netSend(input);}
+      if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now});}
     }else if(N.role==='host'&&now-N.last>=50){N.last=now;netSnapshot();}
   }
   function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*(p2.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*(p2.slowTimer>0?.68:1)*(p2.stealthTimer>0?1.45:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
