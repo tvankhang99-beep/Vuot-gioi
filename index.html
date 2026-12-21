@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b14">
-<title>VƯỢT GIỚI V17.1</title>
+<title>VƯỢT GIỚI</title>
 <style>
   :root {
     --bg: #070b14;
@@ -457,11 +457,11 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
 <body>
 
 <!-- ===== SẢNH CHỌN TƯỚNG & LIVE PREVIEW ===== -->
-<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>V17 · CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
+<section id="home"><div class="home-inner"><div class="home-kicker">ANIME ARENA · 8 TƯỚNG</div><h1>VƯỢT GIỚI</h1><p>CHỌN CHẾ ĐỘ</p><div class="home-modes"><button id="homePractice"><b>PHÒNG TẬP</b><small>Luyện kỹ năng</small></button><button id="homeAI"><b>ĐẤU AI</b><small>Thử sức với máy</small></button><button id="homeOnline"><b>ONLINE 1V1</b><small>Đấu cùng bạn bè</small></button></div></div></section>
 <section id="lobby" class="hidden">
   <header class="lobby-head">
     <div class="brand">
-      <h1>VƯỢT GIỚI V17.1</h1>
+      <h1>VƯỢT GIỚI</h1>
       <small>ANIME EDITION · 8 TƯỚNG · TRẠI KIỂM LÂM</small>
     </div>
     <div class="lobby-tools">
@@ -2682,7 +2682,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     netClose();$n('netPanel').classList.remove('hidden');N.role=role;
     const ticket={destroy:()=>{}};N.peer=ticket;
     $n('netHost').hidden=true;$n('netJoin').hidden=true;$n('netCode').readOnly=true;
-    netStatus('Đang kết nối máy chủ V17...');
+    netStatus('Đang kết nối máy chủ...');
     try{
       const cfg=await fetch('./online-config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Thiếu cấu hình');return r.json();});
       if(N.peer!==ticket)return;
