@@ -651,9 +651,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
   // =========================================================================
   const SFX = {
     ctx:null,on:true,bus:null,noiseBuffer:null,voices:0,samples:{},loading:null,
-    report(){const n=Object.keys(this.samples).length;for(const id of ['pvSfxBtn','gSfxBtn']){const e=document.getElementById(id);if(e)e.textContent=this.on?'🔊 '+(this.loadingDone?'SFX '+n+'/14':'SFX…'):'🔇 Tắt';}},
-    preload(){if(!this.ready()||this.loading)return;this.report();this.loading=fetch('/sfx-bank.json?v=1741',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('audio bank '+r.status);return r.json();}).then(async bank=>{for(const [key,b64] of Object.entries(bank)){const uri='data:audio/ogg;base64,'+b64;try{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));this.samples[key]={buffer:await this.ctx.decodeAudioData(bytes.buffer),uri};}catch(_){const audio=new Audio(uri);audio.preload='auto';this.samples[key]={audio,uri};}}this.loadingDone=true;this.report();}).catch(e=>{console.warn(e);this.loading=null;this.loadingDone=true;this.report();});},
-    sample(key,vol=.22,rate=1,delay=0){if(!this.ready()||!this.samples[key]||this.voices>=24)return false;const clip=this.samples[key];try{if(!clip.buffer){const n=new Audio(clip.uri);n.volume=Math.min(1,vol);n.playbackRate=rate;this.voices++;let done=false;const release=()=>{if(!done){done=true;this.voices--;}};n.onended=release;n.onerror=release;setTimeout(()=>n.play().catch(release),delay*1000);setTimeout(release,10000);return true;}const c=this.ctx,n=c.createBufferSource(),g=c.createGain();n.buffer=clip.buffer;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g);g.connect(this.bus);this.voices++;n.onended=()=>{this.voices--;n.disconnect();g.disconnect();};n.start(c.currentTime+delay);return true;}catch(_){return false;}},
+    report(){const n=Object.values(this.samples).filter(x=>x.buffer).length;for(const id of ['pvSfxBtn','gSfxBtn']){const e=document.getElementById(id);if(e)e.textContent=this.on?'🔊 '+(this.loadingDone?'SFX '+n+'/14':'SFX…'):'🔇 Tắt';}},
+    preload(){if(!this.ready()||this.loading)return;this.report();this.loading=fetch('/sfx-bank.json?v=1743',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('audio bank '+r.status);return r.json();}).then(async bank=>{await Promise.all(Object.entries(bank).map(async ([key,b64])=>{try{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const buffer=await this.ctx.decodeAudioData(bytes.buffer);this.samples[key]={buffer};}catch(e){console.warn('SFX decode',key,e);}}));this.loadingDone=true;this.report();}).catch(e=>{console.warn(e);this.loading=null;this.loadingDone=true;this.report();});},
+    sample(key,vol=.22,rate=1,delay=0){if(!this.ready()||!this.samples[key]?.buffer||this.voices>=24)return false;try{const c=this.ctx,n=c.createBufferSource(),g=c.createGain();n.buffer=this.samples[key].buffer;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g);g.connect(this.bus);n.onended=()=>{this.voices--;n.disconnect();g.disconnect();};n.start(c.currentTime+delay);this.voices++;n.stop(c.currentTime+delay+Math.min(n.buffer.duration/rate,1.15));return true;}catch(_){return false;}},
     ready(){if(!this.on)return false;try{const AC=window.AudioContext||window.webkitAudioContext;if(!this.ctx&&AC)this.ctx=new AC();if(!this.ctx)return false;if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});if(!this.bus){const c=this.ctx;this.bus=c.createDynamicsCompressor();this.bus.threshold.value=-16;this.bus.ratio.value=5;this.bus.connect(c.destination);}return true;}catch(_){return false;}},
     tone(freq=440,dur=.08,type='triangle',vol=.06,slideTo=null,delay=0){if(!this.ready()||this.voices>=24)return;try{const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(40,freq),t);if(slideTo!==null)o.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.bus);this.voices++;o.onended=()=>{this.voices--;o.disconnect();g.disconnect();};o.start(t);o.stop(t+dur+.01);}catch(_){}},
     noise(dur=.12,freq=1600,vol=.07,type='bandpass',delay=0,endFreq=freq){if(!this.ready()||this.voices>=24)return;try{const c=this.ctx,t=c.currentTime+delay;if(!this.noiseBuffer){this.noiseBuffer=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=this.noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=this.noiseBuffer;f.type=type;f.Q.value=.8;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(endFreq,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f);f.connect(g);g.connect(this.bus);this.voices++;n.onended=()=>{this.voices--;n.disconnect();f.disconnect();g.disconnect();};n.start(t,Math.random()*.2);n.stop(t+dur+.01);}catch(_){}},
@@ -1317,7 +1317,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
       u.aim=Math.atan2(t.y-u.y,t.x-u.x);u.swing=1;u.recoil=1;t.blindTimer=5;u.smokeBuffTimer=5;ring(t.x,t.y,90,'#d93870');fx.slashes.push({x:t.x,y:t.y,r:65,angle:u.aim,life:.35,maxLife:.35,color:'#f43f5e',width:8});hit(t,h?175:125,'#f43f5e');addFloat(fx,t.x,t.y-44,'ĐOẠT MỆNH!','#f43f5e');}return true;}return false;
   }
   function castSkillFx(fx, user, target, slot, onDmg, isHold = false) {
-    if(SFX.on)SFX.cast(user.charId,slot,isHold,user.isBot?.65:1);
+    if(fx===gFx){user.sfxSeq=(user.sfxSeq||0)+1;user.sfxSlot=slot;user.sfxHold=isHold;}if(SFX.on)SFX.cast(user.charId,slot,isHold,user.isBot?.65:1);
     if (slot !== 'atk' && specialCast(fx,user,target,slot,onDmg,isHold)) return;
     const id = user.charId;
     const a = safeNum(user.aim, 0);
@@ -1875,7 +1875,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     SFX.on = !SFX.on;
     document.getElementById("pvSfxBtn").classList.toggle("active", SFX.on);
     document.getElementById("pvSfxBtn").textContent = SFX.on ? "🔊 SFX" : "🔇 Tắt";
-    document.getElementById("gSfxBtn").textContent = SFX.on ? "🔊 Âm" : "🔇 Tắt";
+    if(SFX.on)SFX.preload();SFX.report();
   }
   document.getElementById("pvTimeBtn").onclick = toggleNight;
   document.getElementById("gTimeBtn").onclick = toggleNight;
@@ -2719,7 +2719,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if(!first&&Math.hypot(old1.x-p1.x,old1.y-p1.y)<100){p1.x=old1.x;p1.y=old1.y;}
     if(!first&&Math.hypot(old2.x-p2.x,old2.y-p2.y)<100){p2.x=old2.x;p2.y=old2.y;}
     function restore(v){if(!v||typeof v!=='object')return v;if(v.netOwner===1)return N.role==='host'?p1:p2;if(v.netOwner===2)return N.role==='host'?p2:p1;for(const k of Object.keys(v))v[k]=restore(v[k]);return v;}
-    gFx=restore(d.fx);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:now-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(!first){for(const [p,old] of [[p1,old1],[p2,old2]]){const scale=p===p1?1:Math.max(.22,.75-Math.hypot(p.x-p1.x,p.y-p1.y)/1800);if(p.atkCdLeft>(old.atkCdLeft||0)+.08)SFX.cast(p.charId,'atk',false,scale);for(let i=0;i<3;i++)if(p.cds[i]>(old.cds[i]||0)+.12)SFX.cast(p.charId,i,p===p1&&N.lastCast?.slot===i&&now-N.lastCast.at<1200&&N.lastCast.hold===true,scale);}if(p1.hp<oldHp||p2.hp<old2.hp)SFX.hit();}
+    gFx=restore(d.fx);castArt.set(gFx,(d.art||[]).map(v=>({...v,start:now-v.start})));obstacles=d.obstacles;roundTime=d.roundTime;if(!first){for(const [p,old] of [[p1,old1],[p2,old2]]){const scale=p===p1?1:Math.max(.22,.75-Math.hypot(p.x-p1.x,p.y-p1.y)/1800);if((p.sfxSeq||0)>(old.sfxSeq||0))SFX.cast(p.charId,p.sfxSlot,p.sfxHold===true,scale);}if(p1.hp<oldHp||p2.hp<old2.hp)SFX.hit();}
     if(d.ended&&mode!=='END'){SFX.finish(p1.hp>0);mode='END';cancelCharge();$n('modalTitle').textContent=p1.hp>0?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}
   }
   function netTick(now,dt){
@@ -2729,7 +2729,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       if(N.target){const age=clamp((now-N.target.at)/1000,0,.075),f=1-Math.exp(-dt*22);for(const [p,t] of [[p1,N.target.a],[p2,N.target.b]]){const tx=clamp(t.x+t.vx*age,34,WORLD_W-34),ty=clamp(t.y+t.vy*age,34,WORLD_H-34);p.x+=(tx-p.x)*f;p.y+=(ty-p.y)*f;}}
       let x=0,y=0;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(joyPid!==null){x+=joyVec.x;y+=joyVec.y;}
       p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*(1-Math.exp(-dt*15));cam.y+=(p1.y-cam.y)*(1-Math.exp(-dt*15));cam.zoom=getCamZoom();
-      if(Math.hypot(p1.vx||0,p1.vy||0)>25&&now-(N.stepAt||0)>240){N.stepAt=now;SFX.step(p1.inWater);}if(now-(N.ambientAt||0)>1600){N.ambientAt=now;SFX.ambience();}
+      
       const input={t:'input',x,y,aim:p1.aim,hold:charge.active,atk:mouse.down};
       const changed=!N.sentInput||Math.abs(x-N.sentInput.x)>.15||Math.abs(y-N.sentInput.y)>.15||input.hold!==N.sentInput.hold||input.atk!==N.sentInput.atk;
       if(now-N.last>=33||(changed&&now-N.last>=12)){N.last=now;N.sentInput=input;netSend(input);}
