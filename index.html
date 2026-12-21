@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b14">
-<title>VƯỢT GIỚI V17</title>
+<title>VƯỢT GIỚI V17.1</title>
 <style>
   :root {
     --bg: #070b14;
@@ -461,7 +461,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none} body{position:fix
 <section id="lobby" class="hidden">
   <header class="lobby-head">
     <div class="brand">
-      <h1>VƯỢT GIỚI V17</h1>
+      <h1>VƯỢT GIỚI V17.1</h1>
       <small>ANIME EDITION · 8 TƯỚNG · TRẠI KIỂM LÂM</small>
     </div>
     <div class="lobby-tools">
@@ -2716,7 +2716,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if(!d.a||!d.b||!d.fx)return;
     const now=performance.now(),oldHp=p1.hp,old1=p1,old2=p2,first=!N.target;
     const local=N.role==='host'?d.a:d.b,remote=N.role==='host'?d.b:d.a;p1={...CHARS.find(c=>c.id===local.charId),...local,isBot:false};p2={...CHARS.find(c=>c.id===remote.charId),...remote,isBot:true};
-    N.target={at:now,a:{x:p1.x,y:p1.y},b:{x:p2.x,y:p2.y}};
+    N.target={at:now,a:{x:p1.x,y:p1.y,vx:p1.vx||0,vy:p1.vy||0},b:{x:p2.x,y:p2.y,vx:p2.vx||0,vy:p2.vy||0}};
     if(!first&&Math.hypot(old1.x-p1.x,old1.y-p1.y)<100){p1.x=old1.x;p1.y=old1.y;}
     if(!first&&Math.hypot(old2.x-p2.x,old2.y-p2.y)<100){p2.x=old2.x;p2.y=old2.y;}
     function restore(v){if(!v||typeof v!=='object')return v;if(v.netOwner===1)return N.role==='host'?p1:p2;if(v.netOwner===2)return N.role==='host'?p2:p1;for(const k of Object.keys(v))v[k]=restore(v[k]);return v;}
@@ -2727,12 +2727,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if(!N.started)return;
     if(now-N.lastRx>15000&&mode==='DUEL'){netLost();return;}
     if(N.role&&mode==='DUEL'){
-      if(N.target){const f=1-Math.exp(-dt*28);p1.x+=(N.target.a.x-p1.x)*f;p1.y+=(N.target.a.y-p1.y)*f;p2.x+=(N.target.b.x-p2.x)*f;p2.y+=(N.target.b.y-p2.y)*f;}
+      if(N.target){const age=clamp((now-N.target.at)/1000,0,.075),f=1-Math.exp(-dt*22);for(const [p,t] of [[p1,N.target.a],[p2,N.target.b]]){const tx=clamp(t.x+t.vx*age,34,WORLD_W-34),ty=clamp(t.y+t.vy*age,34,WORLD_H-34);p.x+=(tx-p.x)*f;p.y+=(ty-p.y)*f;}}
       let x=0,y=0;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(joyPid!==null){x+=joyVec.x;y+=joyVec.y;}
-      p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*Math.min(1,dt*12);cam.y+=(p1.y-cam.y)*Math.min(1,dt*12);cam.zoom=getCamZoom();
+      p1.aim=getSafeAimAngle(p1,p2);cam.x+=(p1.x-cam.x)*(1-Math.exp(-dt*15));cam.y+=(p1.y-cam.y)*(1-Math.exp(-dt*15));cam.zoom=getCamZoom();
       const input={t:'input',x,y,aim:p1.aim,hold:charge.active,atk:mouse.down};
       const changed=!N.sentInput||Math.abs(x-N.sentInput.x)>.15||Math.abs(y-N.sentInput.y)>.15||input.hold!==N.sentInput.hold||input.atk!==N.sentInput.atk;
-      if(now-N.last>=50||(changed&&now-N.last>=16)){N.last=now;N.sentInput=input;netSend(input);}
+      if(now-N.last>=33||(changed&&now-N.last>=12)){N.last=now;N.sentInput=input;netSend(input);}
       if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now});}
     }
   }
