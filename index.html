@@ -682,11 +682,11 @@
     {
       id: "ngo_tu_thanh", name: "Ngô Tử Thanh", elem: "Hệ Ám", role: "Sát thủ",
       color: "#d93870", color2: "#1e1b2e",
-      hp: 940, mp: 100, mpRegen: 13, speed: 285, radius: 19, atkCd: 0.32, atkRange: 160, atkDmg: 60,
+      hp: 940, mp: 100, mpRegen: 13, speed: 285, radius: 19, atkCd: 0.36, atkRange: 160, atkDmg: 60,
       passiveName: "Chí Mạng Bóng Đêm",
       desc: "Tóc đen ánh bạc, trang phục chiến thuật đen đỏ, mắt đỏ.",
       skills: [
-        { key: "Q", name: "Song Dao / Liên Hoàn", short: "Phi Tro", mp: 15, cd: 3.8, desc: "Tap: Chém song dao tro chéo. HOLD: Lao chém liên hoàn 3 nhịp để lại vệt tro tím." },
+        { key: "Q", name: "Song Dao / Liên Hoàn", short: "Phi Tro", mp: 15, cd: 3.8, desc: "Tap: Chém song dao trong tầm 180. HOLD: Lao chém liên hoàn 3 nhịp để lại vệt tro tím." },
         { key: "E", name: "Bom Khói / Màn Khói", short: "Màn Khói", mp: 20, cd: 6.0, desc: "Tap: Khói bám theo bản thân, tàng hình 2.8s. HOLD: Màn Khói lớn gây vignette mù đậm + tăng tốc tàng hình." },
         { key: "R", name: "Trảm Kích / Đoạt Hồn", short: "Đoạt Hồn", mp: 34, cd: 14.0, desc: "Tap: Trảm kích đơn mục tiêu. HOLD: Chớp biến ra sau lưng kẻ địch kết liễu." }
       ]
@@ -705,10 +705,10 @@
   rework('khien','Giáp Tinh Thể: giảm 25% sát thương từ phía trước',[{desc:'Tap: ném khiên. HOLD: húc choáng 1.5s, dừng ngay khi chạm địch.'}]);
   rework('zuika_yasumi','Dòng Chảy Thích Ứng & Ẩn Thủy: trên nước tăng tốc 25%, hồi Q/E nhanh 30%, ẩn dáng',[{name:'Sóng Cuốn Áp Sát',short:'Sóng Cuốn',cd:6,desc:'Tap: sóng ngắn đẩy nhẹ, tạo vũng nước. Hold: kéo địch bằng luồng nước.'},{name:'Thủy Độ / Thủy Trảm',short:'Thủy Độ',cd:9.5,desc:'Lướt tạo vệt ẩm và sương; tái kích hoạt trong 3s để chém, choáng 0.6s và cộng Ẩm Tích.'},{name:'Giới Thủy giới thời',short:'Giới Thủy',desc:'Ngập toàn bản đồ 15s; R chuyển thành lướt định hướng mỗi 3s, xuyên địch gây sát thương.'}]);
   rework('dryada_solari','Phấn Hoa: đánh và chiêu trúng tích 1 ấn 8s, tối đa 5 ấn, mỗi ấn tăng 8% ST chiêu',[{name:'Bụi Phấn Bạo Nổ',short:'Bạo Nổ',desc:'Tầm 420, Tap 90 ST, HOLD 135 ST diện rộng, chậm 30% 1.5s.'},{name:'Hàng Rễ Truy Kích',short:'Hàng Rễ',desc:'Tầm 450, Tap 110 ST trói 1.2s, HOLD 155 ST trói 1.6s, ba hàng rễ.'},{name:'Thụ Giới Giáng Lâm',short:'Thụ Giới',desc:'Cây 300/400 HP, 8/10s, bán kính 440/520, mọc 80/110 ST, mỗi giây 20/30 ST và hồi 10/15 HP cho Solari trong vùng.'}]);
-  rework('ngo_tu_thanh','Hóa Khói Phản Xạ: miễn vật lý 0.8s, CD 16s',[null,null,{name:'Màn Khói Đoạt Mệnh',short:'Đoạt Mệnh',desc:'Khóa mục tiêu trong 420 tầm, dịch chuyển ra sau lưng và gây 125 sát thương (Tap) hoặc 175 (Hold). Giữ hiệu ứng giảm tầm nhìn và tăng tốc 5s.'}]);
+  rework('ngo_tu_thanh','Hóa Khói Phản Xạ: miễn vật lý 0.8s, CD 16s',[null,null,{name:'Màn Khói Đoạt Mệnh',short:'Đoạt Mệnh',desc:'Khóa mục tiêu trong 420 tầm, dịch chuyển ra sau lưng và gây 125 sát thương (Tap) hoặc 175 (Hold). Giảm tầm nhìn và tăng tốc trong 3s.'}]);
   const skillNamesV183={"ly_chan":["Tích Lôi",["Lôi Tiễn","Liên Hoàn Thiên Lôi"],["Lôi Cầu","Vạn Lôi Từ Vực"],["Lôi Giáng","Thiên Lôi Diệt Thế"]],"sang_hoang":["Kim Quang",["Kim Pháo","Kim Pháo Xuyên Thiên"],["Ngân Ảnh","Kim Tuyền Huyễn Bộ"],["Hồi Quang",null]],"cao_viem":["Viêm Ấn",["Hoạ Viêm","Hoạ Viêm Bạo Liệt"],["Nham Bích","Bán Nguyệt Nham Thành"],["Địa Chấn","Nham Hỏa Thiên Băng"]],"khien":["Tinh Giáp",["Phi Thuẫn","Thiết Thuẫn Xung Phong"],["Ngự Thuẫn","Kim Cang Hộ Vực"],["Chấn Địa","Bất Diệt Thành Lũy"]],"dryada_solari":["Phấn Hoa Ấn",["Hoa Vũ","Bách Hoa Bạo Liệt"],["Mộc Căn","Tam Căn Phược Trận"],["Thụ Giới","Sâm La Vạn Tượng"]],"zuika_yasumi":["Thủy Tức",["Thủy Kích","Hải Triều Nhiếp Dẫn"],["Ẩn Thủy","Thủy Ảnh Huyễn Bộ"],["Thủy Giới","Vạn Hải Giáng Lâm"]],"ngo_tu_thanh":["Hóa Ảnh",["Song Nhận","Liên Hoàn Ảnh Trảm"],["Yên Ảnh","Vô Minh Yên Vực"],["Đoạt Mệnh","U Minh Tuyệt Sát"]],"bogdan":["Hàn Nộ",["Băng Phủ","Song Phủ Hàn Trảm"],["Hàn Giáp","Huyền Băng Hộ Thể"],["Khai Sơn Hàn","Khai Sơn Hàn · Tuyệt Vực"]]};
   for(const c of CHARS){const n=skillNamesV183[c.id];const old=c.passiveName;c.passiveName=n[0]+(old.includes(':')?old.slice(old.indexOf(':')):'');c.skills.forEach((sk,i)=>{const [tap,hold]=n[i+1];sk.short=tap;sk.holdName=hold;sk.name=hold?tap+' / '+hold:tap;});}
-  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 8, 30], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 11, 23], "bogdan": [6, 16, 25]};
+  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 8, 30], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 12, 26], "bogdan": [6, 16, 25]};
   for (const c of CHARS) c.skills.forEach((sk,i)=>{sk.cd=balancedCD[c.id][i];});
   const STREAM = { y: 345, h: 118 };
   function riverCenter(x){return 404+112*Math.sin(2*Math.PI*x/WORLD_W);}
@@ -1174,7 +1174,7 @@
     if(id==='ngo_tu_thanh'&&k===2){if(t&&t.hp>0&&dist(u.x,u.y,t.x,t.y)<=420){
       ghost();const back=(Number.isFinite(t.aim)?t.aim:Math.atan2(u.y-t.y,u.x-t.x))+Math.PI;const gap=(u.radius||19)+(t.radius||20)+8;
       for(const offset of [0,.55,-.55,1.1,-1.1,1.57,-1.57,Math.PI]){const x=t.x+Math.cos(back+offset)*gap,y=t.y+Math.sin(back+offset)*gap;if(fx===gFx&&(x<38||x>WORLD_W-38||y<38||y>WORLD_H-38||obstacles.some(o=>o.alive&&Math.abs(x-o.x)<o.w/2+u.radius&&Math.abs(y-o.y)<o.h/2+u.radius)))continue;u.x=x;u.y=y;break;}
-      u.aim=Math.atan2(t.y-u.y,t.x-u.x);u.swing=1;u.recoil=1;t.blindTimer=5;u.smokeBuffTimer=5;ring(t.x,t.y,90,'#d93870');fx.slashes.push({x:t.x,y:t.y,r:65,angle:u.aim,life:.35,maxLife:.35,color:'#f43f5e',width:8});hit(t,h?175:125,'#f43f5e');addFloat(fx,t.x,t.y-44,'ĐOẠT MỆNH!','#f43f5e');}return true;}return false;
+      u.aim=Math.atan2(t.y-u.y,t.x-u.x);u.swing=1;u.recoil=1;t.blindTimer=3;u.smokeBuffTimer=3;ring(t.x,t.y,90,'#d93870');fx.slashes.push({x:t.x,y:t.y,r:65,angle:u.aim,life:.35,maxLife:.35,color:'#f43f5e',width:8});hit(t,h?175:125,'#f43f5e');addFloat(fx,t.x,t.y-44,'ĐOẠT MỆNH!','#f43f5e');}return true;}return false;
   }
   function castSkillFx(fx, user, target, slot, onDmg, isHold = false) {
     if(fx===gFx){user.sfxSeq=(user.sfxSeq||0)+1;user.sfxSlot=slot;user.sfxHold=isHold;}if(SFX.on)SFX.cast(user.charId,slot,isHold,user.isBot?.65:1);
@@ -1267,9 +1267,11 @@
         }
       } else if (id === "ngo_tu_thanh") {
         if (!isHold) {
-          fx.slashes.push({ x: tx, y: ty, r: 46, angle: 0.78, life: 0.22, maxLife: 0.22, color: "#d93870", width: 6 });
-          fx.slashes.push({ x: tx, y: ty, r: 46, angle: -0.78, life: 0.22, maxLife: 0.22, color: "#f43f5e", width: 6 });
-          if (target) onDmg(target, 76, "#d93870");
+          const inRange = target && dist(user.x,user.y,tx,ty) <= 180;
+          const sx = inRange ? tx : user.x + Math.cos(a)*110, sy = inRange ? ty : user.y + Math.sin(a)*110;
+          fx.slashes.push({ x: sx, y: sy, r: 46, angle: a+0.78, life: 0.22, maxLife: 0.22, color: "#d93870", width: 6 });
+          fx.slashes.push({ x: sx, y: sy, r: 46, angle: a-0.78, life: 0.22, maxLife: 0.22, color: "#f43f5e", width: 6 });
+          if (inRange) onDmg(target, 76, "#d93870");
         } else {
           for (let k = 0; k < 3; k++) {
             if(fx===gFx)terrainMove(user,clamp(user.x+Math.cos(a)*58,40,WORLD_W-40),clamp(user.y+Math.sin(a)*58,40,WORLD_H-40));else{user.x=clamp(user.x+Math.cos(a)*58,40,WORLD_W-40);user.y=clamp(user.y+Math.sin(a)*58,40,WORLD_H-40);}
@@ -1538,7 +1540,7 @@
   function makeEntity(def, isBot, x, y) {
     return {
       ...def, charId: def.id, isBot, x, y, vx: 0, vy: 0, aim: isBot ? Math.PI : 0,
-      maxHp: def.hp*({}[def.id]||1), maxMp: def.mp, mp: def.mp, dmgMul: ({"ly_chan": 0.7, "sang_hoang": 1.05, "cao_viem": 1.4, "khien": 0.65, "dryada_solari": 0.95, "zuika_yasumi": 1.55, "ngo_tu_thanh": 1.3}[def.id]||1), 
+      maxHp: def.hp*({}[def.id]||1), maxMp: def.mp, mp: def.mp, dmgMul: ({"ly_chan": 0.7, "sang_hoang": 1.05, "cao_viem": 1.4, "khien": 0.65, "dryada_solari": 0.95, "zuika_yasumi": 1.55, "ngo_tu_thanh": 1.2}[def.id]||1), 
       cds: [0, 0, 0], atkCdLeft: 0,
       z: 0, zTarget: 0, recoil: 0, swing: 0, flashTimer: 0,
       shield: 0, reflectTimer: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, burnTimer: 0,
@@ -1837,6 +1839,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function terrainWater(f){return inStream(f.x,f.y)||gFx.zones.some(z=>z.kind==='wet'&&dist(z.x,z.y,f.x,f.y)<z.r)||p1.flood>0||p2.flood>0;}
   function flying(f){return f.charId==='ly_chan'&&f.loiVucTimer>0;}
   function phaseHouse(f){return flying(f)||(f.charId==='ngo_tu_thanh'&&(f.followSmoke>0||f.houseSmoke>0));}
+  function movementBoost(f,includeStealth=true){const boost=(f.smokeBuffTimer>0?1.3:1)*(includeStealth&&f.stealthTimer>0?1.45:1);return f.charId==='ngo_tu_thanh'?Math.min(boost,1.5):boost;}
   function waterSpeed(f){return !terrainWater(f)?1:f.charId==='zuika_yasumi'?1.25:flying(f)?1:.75;}
   function solidAt(f,x,y){return obstacles.some(o=>o.alive&&o.kind==='cabin'&&Math.abs(x-o.x)<o.w/2+f.radius&&Math.abs(y-o.y)<o.h/2+f.radius);}
   function terrainMove(f,x,y){
@@ -2033,7 +2036,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if (!user || (mode !== "DUEL" && mode !== "PRACTICE") || user.atkCdLeft > 0 || user.stunTimer > 0) return;
     const opp = user === p1 ? p2 : p1;
     user.aim = getSafeAimAngle(user, opp);
-    user.atkCdLeft = user.atkCd / (user.smokeBuffTimer > 0 ? 1.4 : 1);
+    user.atkCdLeft = user.atkCd / (user.smokeBuffTimer > 0 ? (user.charId==='ngo_tu_thanh'?1.25:1.4) : 1);
     if(user.atkRange<180||user.charId==="zuika_yasumi"){const tr=gFx.zones.find(z=>z.kind==='realm'&&z.owner!==user&&dist(z.x,z.y,user.x,user.y)<user.atkRange+45);if(tr&&lineHit(user,tr,user.atkRange,55)!==null){tr.hp-=user.atkDmg;addFloat(gFx,tr.x,tr.y-90,'-'+user.atkDmg,'#fff');}}
     castSkillFx(gFx, user, opp, "atk", (t, d, c) => applyDmg(t, d, c, true, true), false);
   }
@@ -2295,7 +2298,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           if (joyPid !== null) { mx += joyVec.x; my += joyVec.y; }
           const ml = Math.hypot(mx, my);
           if (ml > 0.05 && p1.stunTimer <= 0 && p1.rootTimer <= 0) {
-            const sp = p1.speed * (p1.smokeBuffTimer>0?1.3:1) * (charge.active ? 0.78 : 1) * Math.min(p1.slowTimer>0?.68:1,p1.solariSlowTimer>0?1-p1.solariSlowAmount:1) * (p1.stealthTimer > 0 ? 1.45 : 1) * waterSpeed(p1);
+            const sp = p1.speed * movementBoost(p1) * (charge.active ? 0.78 : 1) * Math.min(p1.slowTimer>0?.68:1,p1.solariSlowTimer>0?1-p1.solariSlowAmount:1) * waterSpeed(p1);
             p1.vx = (mx / ml) * sp; p1.vy = (my / ml) * sp;
             terrainMove(p1,clamp(p1.x+p1.vx*dt,34,WORLD_W-34),clamp(p1.y+p1.vy*dt,34,WORLD_H-34));
           } else { p1.vx = 0; p1.vy = 0; }
@@ -2324,7 +2327,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
               p2.aiDy = Math.sin(p2.aim) * push + (Math.random() - 0.5) * 0.9;
             }
             const bl = Math.hypot(p2.aiDx, p2.aiDy) || 1;
-            p2.vx = (p2.aiDx / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2); p2.vy = (p2.aiDy / bl) * p2.speed * 0.8 * (p2.smokeBuffTimer>0?1.3:1) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2);
+            p2.vx = (p2.aiDx / bl) * p2.speed * 0.8 * movementBoost(p2,false) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2); p2.vy = (p2.aiDy / bl) * p2.speed * 0.8 * movementBoost(p2,false) * Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1) * waterSpeed(p2);
             terrainMove(p2,clamp(p2.x+p2.vx*dt,38,WORLD_W-38),clamp(p2.y+p2.vy*dt,38,WORLD_H-38));
             if (!(p1.followSmoke>0)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < p2.atkRange + 40) tryAttack(p2);
             if (!(p1.followSmoke>0)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < 340 && Math.random() < 0.015) tryCastSkill(p2, Math.floor(Math.random() * 3), Math.random() < 0.35);
@@ -2645,7 +2648,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       if(now-(N.ping||0)>1000){N.ping=now;netSend({t:'ping',at:now,round:N.round});}
     }
   }
-  function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*(p2.smokeBuffTimer>0?1.3:1)*(r.hold?.78:1)*Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1)*(p2.stealthTimer>0?1.45:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
+  function netMove(dt){const r=N.remote;if(performance.now()-(r.at||0)>500){p2.vx=p2.vy=0;return;}p2.aim=safeNum(r.aim,p2.aim);const l=Math.hypot(r.x,r.y);if(l>.05&&p2.stunTimer<=0&&p2.rootTimer<=0){const sp=p2.speed*movementBoost(p2)*(r.hold?.78:1)*Math.min(p2.slowTimer>0?.68:1,p2.solariSlowTimer>0?1-p2.solariSlowAmount:1)*waterSpeed(p2);p2.vx=r.x/l*sp;p2.vy=r.y/l*sp;terrainMove(p2,clamp(p2.x+p2.vx*dt,34,WORLD_W-34),clamp(p2.y+p2.vy*dt,34,WORLD_H-34));}else p2.vx=p2.vy=0;if(r.atk)tryAttack(p2);}
   let selectionMode=null;
   function showHome(){netClose();selectionMode=null;mode='LOBBY';$n('arena').classList.add('hidden');$n('lobby').classList.add('hidden');$n('home').classList.remove('hidden');setTimeout(drawHome,0);}
   function openSelect(m){selectionMode=m;mode='LOBBY';$n('home').classList.add('hidden');$n('netPanel').classList.add('hidden');$n('lobby').classList.remove('hidden');$n('selectReady').disabled=false;roomStatus();resizePv();}
