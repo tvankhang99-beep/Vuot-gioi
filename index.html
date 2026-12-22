@@ -119,6 +119,10 @@
   .preview-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
   .pv-stage { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b1d22; }
   #pvCanvas { position: absolute; inset: 0; display: block; }
+  #pvModel { position:absolute; right:0; top:0; width:44%; height:100%; display:block; touch-action:none; cursor:grab; opacity:0; }
+  #pvModel[data-ready="true"] { opacity:1; }
+  #pvModel[hidden] { display:none !important; }
+  #pvModel:active { cursor:grabbing; }
   .pv-info { position: absolute; left: 14px; top: 10px; width: min(50%, 420px); pointer-events: none; text-shadow: 0 1px 4px #000; }
   .pv-info h2 { margin: 0; font: 800 clamp(24px, 3.4vw, 40px)/1 var(--display); }
   .pv-info p { margin: 4px 0 0; font-size: clamp(12px, 1.4vw, 15px); line-height: 1.35; color: #dbe7e0; white-space: pre-line; }
@@ -357,6 +361,7 @@
     <main class="preview-col">
       <div class="pv-stage">
         <canvas id="pvCanvas"></canvas>
+        <canvas id="pvModel" hidden aria-label="Model 3D Cao Viêm, kéo để xoay"></canvas>
         <div class="pv-info">
           <h2 id="pvName">Lý Chấn</h2>
           <p id="pvDesc"></p>
@@ -1588,6 +1593,7 @@
         b.setAttribute("aria-label", (hold ? "Xem thử giữ " : "Xem thử ") + sk.name);
         b.addEventListener(window.PointerEvent ? "pointerdown" : "click", (e) => {
           e.stopPropagation(); pvEnt.aim = 0;
+          if(id==="cao_viem")window.VGModel?.cast();
           document.getElementById("pvDesc").textContent = `${hold?sk.holdName:sk.short} · ${sk.mp} MP · hồi ${sk.cd}s\n${sk.desc}`;
           castSkillFx(pvFx, pvEnt, pvDummy, slot, (t, d, c) => {
             t.flashTimer = 0.14; addParticles(pvFx, t.x, t.y, c, 14, 130, 0.45, 3.5);
@@ -1660,7 +1666,7 @@ for (const k in FIGS) { const u = "data:image/svg+xml;charset=utf-8," + encodeUR
   function drawBuilding(g,o,night){const x=o.x-o.w/2,y=o.y-o.h/2,w=o.w,h=o.h;g.save();if(!o.alive){g.fillStyle='#554c3c';g.fillRect(x+5,y+7,w-10,h-14);for(let i=0;i<9;i++){g.save();g.translate(x+12+(i*31)%w,y+8+(i*17)%h);g.rotate(i*.7);g.fillStyle=i%2?'#71553c':'#40372e';g.fillRect(-10,-3,21,6);g.restore();}g.restore();return;}
     g.fillStyle='rgba(0,0,0,.32)';g.fillRect(x+9,y+10,w+8,h+9);if(o.kind==='stone'){g.fillStyle=night?'#526675':'#84938f';g.beginPath();g.moveTo(x+5,y+17);g.lineTo(x+20,y+2);g.lineTo(x+w-10,y+5);g.lineTo(x+w,y+h*.6);g.lineTo(x+w-17,y+h);g.lineTo(x+8,y+h-5);g.closePath();g.fill();g.fillStyle='#46555d';g.beginPath();g.moveTo(x+20,y+2);g.lineTo(x+w*.65,y+h*.5);g.lineTo(x+w-17,y+h);g.lineTo(x+8,y+h-5);g.closePath();g.fill();g.restore();return;}
     g.fillStyle=night?'#594735':'#996b48';g.fillRect(x,y+10,w,h-1);for(let j=0;j<5;j++){g.strokeStyle='#4b382c';g.lineWidth=1;g.beginPath();g.moveTo(x,y+20+j*8);g.lineTo(x+w,y+20+j*8);g.stroke();}g.fillStyle=night?'#263b46':'#504e46';g.beginPath();g.moveTo(x-7,y+15);g.lineTo(x+w*.5,y-20);g.lineTo(x+w+7,y+15);g.lineTo(x+w+7,y+h*.57);g.lineTo(x-7,y+h*.57);g.closePath();g.fill();g.fillStyle=night?'#39535d':'#777468';g.beginPath();g.moveTo(x-7,y+15);g.lineTo(x+w*.5,y-20);g.lineTo(x+w+7,y+15);g.lineTo(x+w*.5,y+13);g.closePath();g.fill();for(let j=0;j<8;j++){g.strokeStyle='rgba(12,20,24,.35)';g.beginPath();g.moveTo(x+j*w/7,y+15);g.lineTo(x+j*w/7,y+h*.57);g.stroke();}g.fillStyle='#302b29';g.fillRect(x+w*.42,y+h*.57,w*.17,h*.43);for(let off of [.12,.72]){g.fillStyle='#211c1c';g.fillRect(x+w*off,y+h*.64,18,13);g.fillStyle=night?'#ffda90':'#b8c9bd';g.fillRect(x+w*off+2,y+h*.64+2,14,9);}if(night){const gl=g.createRadialGradient(x+w*.8,y+h*.75,1,x+w*.8,y+h*.75,50);gl.addColorStop(0,'rgba(255,193,88,.26)');gl.addColorStop(1,'transparent');g.fillStyle=gl;g.fillRect(x+w*.8-50,y+h*.75-50,100,100);}if(o.hp<o.maxHp){g.fillStyle='#111';g.fillRect(o.x-35,y-27,70,4);g.fillStyle='#f59e0b';g.fillRect(o.x-35,y-27,70*clamp(o.hp/o.maxHp,0,1),4);}g.restore();}
-  function previewBackdrop(g,w,h,t,night,e){const col=e.color||'#7dd3fc';let gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0b1d22');gr.addColorStop(.55,night?'#122437':'#1d4646');gr.addColorStop(1,'#08161a');g.fillStyle=gr;g.fillRect(0,0,w,h);const a=ART[e.charId];if(a&&a.img.complete&&a.img.naturalWidth){const tall=h>w,iw=tall?Math.min(w*.5,h*.4):Math.min(w*.38,h*.95),ih=iw*a.img.naturalHeight/a.img.naturalWidth,ix=w-iw-w*.02,iy=ih>h*.96?h*.04:h*.96-ih,gl=g.createRadialGradient(ix+iw/2,h*.5,0,ix+iw/2,h*.5,iw);g.save();g.globalAlpha=.4;gl.addColorStop(0,col);gl.addColorStop(1,'transparent');g.fillStyle=gl;g.fillRect(ix-iw/2,0,iw*2,h);g.globalAlpha=1;g.drawImage(a.img,ix,iy,iw,ih);g.restore();}g.save();g.translate(w*.24,h*.72);g.scale(1,.35);g.strokeStyle=col;g.globalAlpha=.5;g.lineWidth=1.2;for(let r of [42,66,91,116]){g.beginPath();g.arc(0,0,r,0,7);g.stroke();}g.setLineDash([5,11]);g.beginPath();g.arc(0,0,105,t*.3,t*.3+7);g.stroke();g.restore();for(let i=0;i<24;i++){const x=(i*97+t*9)%w,y=(i*41-t*8%h+h)%h;g.globalAlpha=.12+.24*(.5+.5*Math.sin(i+t));g.fillStyle=col;g.fillRect(x,y,2,2);}g.globalAlpha=1;}
+  function previewBackdrop(g,w,h,t,night,e){const col=e.color||'#7dd3fc';let gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0b1d22');gr.addColorStop(.55,night?'#122437':'#1d4646');gr.addColorStop(1,'#08161a');g.fillStyle=gr;g.fillRect(0,0,w,h);const a=ART[e.charId];if(e.charId==="cao_viem"&&window.VGModel?.ready){const gx=w*.78,gy=h*.49,rr=Math.min(w*.26,h*.48),gl=g.createRadialGradient(gx,gy,0,gx,gy,rr);gl.addColorStop(0,"#b95c2e55");gl.addColorStop(.65,"#713c2526");gl.addColorStop(1,"transparent");g.fillStyle=gl;g.fillRect(gx-rr,gy-rr,rr*2,rr*2);g.save();g.translate(gx,h*.94);g.scale(1,.25);g.strokeStyle="#ed9b5655";g.lineWidth=2;g.beginPath();g.arc(0,0,Math.min(w*.13,h*.15),0,Math.PI*2);g.stroke();g.restore();}else if(a&&a.img.complete&&a.img.naturalWidth){const tall=h>w,iw=tall?Math.min(w*.5,h*.4):Math.min(w*.38,h*.95),ih=iw*a.img.naturalHeight/a.img.naturalWidth,ix=w-iw-w*.02,iy=ih>h*.96?h*.04:h*.96-ih,gl=g.createRadialGradient(ix+iw/2,h*.5,0,ix+iw/2,h*.5,iw);g.save();g.globalAlpha=.4;gl.addColorStop(0,col);gl.addColorStop(1,'transparent');g.fillStyle=gl;g.fillRect(ix-iw/2,0,iw*2,h);g.globalAlpha=1;g.drawImage(a.img,ix,iy,iw,ih);g.restore();}g.save();g.translate(w*.24,h*.72);g.scale(1,.35);g.strokeStyle=col;g.globalAlpha=.5;g.lineWidth=1.2;for(let r of [42,66,91,116]){g.beginPath();g.arc(0,0,r,0,7);g.stroke();}g.setLineDash([5,11]);g.beginPath();g.arc(0,0,105,t*.3,t*.3+7);g.stroke();g.restore();for(let i=0;i<24;i++){const x=(i*97+t*9)%w,y=(i*41-t*8%h+h)%h;g.globalAlpha=.12+.24*(.5+.5*Math.sin(i+t));g.fillStyle=col;g.fillRect(x,y,2,2);}g.globalAlpha=1;}
   let vigKey='',vigGrad=null;
   function vignette(g,w,h,night,t){const key=w+'|'+h+'|'+night;if(key!==vigKey){vigKey=key;vigGrad=g.createRadialGradient(w*.5,h*.5,Math.min(w,h)*.23,w*.5,h*.5,Math.max(w,h)*.7);vigGrad.addColorStop(0,'transparent');vigGrad.addColorStop(1,night?'rgba(3,9,23,.48)':'rgba(12,20,24,.27)');}g.fillStyle=vigGrad;g.fillRect(0,0,w,h);if(quality>0){g.save();g.globalAlpha=.20;g.fillStyle=night?'#86cfff':'#ffe7a0';for(let i=0;i<(quality===2?36:18);i++){let x=(i*93+t*(5+i%4))%w,y=(i*59+Math.sin(t*.6+i)*11+h)%h;g.beginPath();g.arc(x,y,1+i%2*.5,0,7);g.fill();}g.restore();}}
   const oldFxDraw=drawFxLayers;drawFxLayers=function(g,fx,night){const t=performance.now()/1000;g.save();for(const z of fx.zones){if(z.kind==='realm')continue;const col=z.stroke||'#7dd3fc',r=z.r;g.globalAlpha=.33;const grad=g.createRadialGradient(z.x,z.y,0,z.x,z.y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(z.x-r,z.y-r,r*2,r*2);g.globalAlpha=.8;g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([5,10]);g.beginPath();g.arc(z.x,z.y,r*.83,t,t+7);g.stroke();g.setLineDash([]);for(let i=0;i<(quality===0?5:12);i++){let a=i*6.283/12+t*(z.kind==='magnet'?-2:1);let x=z.x+Math.cos(a)*r*.73,y=z.y+Math.sin(a)*r*.73;g.fillStyle=col;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}}
@@ -2225,6 +2231,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       const dt = clamp((now - lastNow) / 1000, 0.001, 0.05);
       lastNow = now;
       const tSec = now * 0.001;
+      window.VGModel?.sync(mode === "LOBBY" && !$n("lobby").classList.contains("hidden") && selectedId === "cao_viem", now);
 
       if (mode === "LOBBY" && !$n("lobby").classList.contains("hidden")) {
         const dpr = renderDpr();
@@ -2701,5 +2708,6 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="/model-preview-v194.js" defer></script>
 </body>
 </html>
