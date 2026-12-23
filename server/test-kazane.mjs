@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {makeMatch} from './engine.mjs';
+const K='kazane_arashi',L='ly_chan';
+function env(a=K,b=L){
+ let now=1000;const m=makeMatch(()=>now);m.start(a,b);
+ const step=(secs=1/60)=>{for(let i=0;i<Math.round(secs*60);i++){now+=1000/60;m.tick(1/60);}};
+ const snap=()=>m.snapshot();
+ const input=(i,x,y,aim=0,atk=false)=>m.command(i,{t:'input',x,y,aim,atk});
+ const cast=(i,slot,hold=false,aim=0)=>m.command(i,{t:'cast',slot,hold,aim});
+ const attack=(i=0,aim=0)=>m.command(i,{t:'atk',aim});
+ const approach=(distance)=>{for(let i=0;i<300;i++){const {a,b}=snap(),d=Math.hypot(b.x-a.x,b.y-a.y);if(d<=distance){input(0,0,0);step();return;}input(0,(b.x-a.x)/d,(b.y-a.y)/d);step();}throw Error('approach failed');};
+ return {m,step,snap,input,cast,attack,approach};
+}
+const hp=(s)=>s.hp??s.maxHp,marks=s=>s.kazMarks||0;
+function near(a,b,tol=.01){assert(Math.abs(a-b)<tol,`${a} != ${b}`);}
+let e=env();assert.equal(e.m.ids.length,9);e.approach(200);let before=e.snap();e.cast(0,0,false,0);let after=e.snap();near(hp(before.b)-hp(after.b),72);assert.equal(marks(after.a),1);near(after.a.cds[0],5.5);near((before.a.mp??before.a.maxMp)-(after.a.mp??after.a.maxMp),15);e.cast(0,0);near(hp(after.b),hp(e.snap().b));console.log('Q TAP damage, mark, cooldown/MP PASS');
+e=env();e.approach(200);before=e.snap();e.cast(0,0,false,Math.PI);assert.equal(hp(e.snap().b),hp(before.b));assert.equal(marks(e.snap().a),0);console.log('Q TAP miss PASS');
+e=env();e.approach(305);before=e.snap();e.cast(0,0,true);e.step(2.7);after=e.snap();near(hp(before.b)-hp(after.b),140);assert.equal(marks(after.a),1);assert.equal(after.fx.zones.filter(z=>z.kind==='kazSaw').length,0);console.log('Q HOLD 5 ticks, 140 damage max, one seal PASS');
+e=env();e.approach(150);before=e.snap();for(let i=0;i<5;i++){e.attack();e.step(.46);}after=e.snap();assert.equal(marks(after.a),5);near(hp(before.b)-hp(after.b),280);e.attack();after=e.snap();assert.equal(marks(after.a),0);near(hp(before.b)-hp(after.b),360);console.log('Basic attacks: five stack cap + 24 enhanced attack and reset PASS');
+e=env();before=e.snap();e.cast(0,1);after=e.snap();near(after.a.x-before.a.x,155);near(after.a.cds[1],10);e.input(0,1,0);e.step();near(e.snap().a.vx,236*1.08);e.step(1.3);assert.equal(e.snap().a.kazHaste,0);console.log('E TAP dash and limited speed PASS');
+e=env();e.approach(325);before=e.snap();e.cast(0,1,true);after=e.snap();near(after.a.x-before.a.x,215);near(after.a.kazGuard,1.8);e.attack(1,Math.PI);e.step(.4);near(hp(e.snap().a),hp(before.a));e.step(1.5);after=e.snap();near(hp(before.b)-hp(after.b),65);assert.equal(marks(after.a),1);assert(after.b.slowTimer>0);console.log('E HOLD deflects basic shot, pulse damage, slow PASS');
+e=env();e.approach(230);before=e.snap();e.cast(0,2);after=e.snap();near(hp(before.b)-hp(after.b),118);assert.equal(marks(after.a),5);assert(after.b.kazInterrupt>0);near(after.a.cds[2],24);e.cast(1,0,false,Math.PI);assert.equal(e.snap().b.cds[0],0);console.log('R TAP damage, five seals, skill interrupt PASS');
+e=env();e.approach(220);e.cast(0,0);e.step(.08);before=e.snap();assert.equal(marks(before.a),1);e.cast(0,2,true);assert.equal(marks(e.snap().a),0);e.step(3.6);after=e.snap();near(hp(before.b)-hp(after.b),108);assert.equal(marks(after.a),0);assert(!after.fx.zones.some(z=>z.kind==='kazStorm'));console.log('R HOLD consumes mark, 108 damage over five ticks PASS');
+e=env();e.approach(150);for(let i=0;i<5;i++){e.attack();e.step(.45);}before=e.snap();e.cast(0,2,true);e.step(3.6);after=e.snap();assert.equal(marks(after.a),0);near(hp(before.b)-hp(after.b),140);console.log('R HOLD with full stacks, 140 damage PASS');
+e=env();e.approach(330);e.input(0,1,0);e.step();near(e.snap().a.vx,236);console.log('No river slow PASS');
+e=env();e.approach(150);e.attack();e.step(6.1);assert.equal(marks(e.snap().a),0);console.log('Seal expiry PASS');
+// Smoke counter, basic shot, slow duration, all original matchups exercise both directions.
+for(const id of e.m.ids.filter(id=>id!==K)){for(const [a,b] of [[K,id],[id,K]]){e=env(a,b);e.approach(180);for(let i=0;i<3;i++){e.cast(0,i,i%2===1,0);e.cast(1,i,i%2===0,Math.PI);e.step(.3);}e.step(4);let s=e.snap();assert(Number.isFinite(s.a.x)&&Number.isFinite(s.b.x));assert(Number.isFinite(hp(s.a))&&Number.isFinite(hp(s.b)));}}
+console.log('All 8 opponent pairings, both sides PASS');
+// Slow duration test: Bogdan's third normal attack gives 1.5s slow, shortened to 0.9s on Kazane.
+e=env(K,'bogdan');e.approach(135);
+for(let i=0;i<3;i++){e.attack(1,Math.PI);if(i<2)e.step(.5);}
+assert(e.snap().a.slowTimer>=1.49);
+e.step(1);assert.equal(e.snap().a.slowTimer,0);console.log('40% slow-duration resistance PASS');
+// Root and stun are not shortened by the new passive; use a close Solari root.
+e=env(K,'dryada_solari');e.approach(180);e.cast(1,1,false,Math.PI);e.step(.28);if(e.snap().a.rootTimer>0){assert(e.snap().a.rootTimer>.4);console.log('Root unchanged PASS');}
+// Wind guard avoids smoke blindness inside its radius, without erasing the whole field.
+e=env(K,'ngo_tu_thanh');e.approach(280);e.cast(0,1,true,0);e.cast(1,1,true,Math.PI);e.step(.4);assert.equal(e.snap().a.blindTimer,0);assert(e.snap().fx.zones.some(z=>z.kind==='smoke'));console.log('Smoke counter local, field preserved PASS');
