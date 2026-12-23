@@ -66,66 +66,58 @@
   .menu-pop .warn { background: #54400f; border-color: #ffb84a77; }
   .menu-pop .exit { grid-column: 1 / -1; background: #5c2422; border-color: #ff6b6377; }
 
-  /* ===== MÀN HÌNH CHÍNH ===== */
-  #home {
-    z-index: 45; overflow: hidden; display: grid;
-    grid-template-rows: minmax(0,1fr) auto;
-    background: radial-gradient(ellipse at 50% 20%, #32302e, #121b22 66%, #0b141b);
-    padding: var(--st) var(--sr) var(--sb) var(--sl);
+  /* ===== MÀN HÌNH CHÍNH: ảnh nền phủ kín, nút nổi trên ảnh ===== */
+  #home { z-index: 45; overflow: hidden; background: #151a20; }
+  .home-stage, #homeGroup { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #homeGroup { display: block; object-fit: cover; object-position: center 20%; }
+  #home::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, #080e16d9 0%, #080e1644 15%, transparent 32%),
+                linear-gradient(130deg, #080e1670, transparent 31%);
   }
-  .home-stage { min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
-  #homeGroup { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; object-position: center; }
-  .home-inner {
-    width: 100%; max-width: 1370px; justify-self: center;
-    display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 2.2fr); align-items: center;
-    gap: clamp(12px, 2vw, 32px); padding: clamp(14px, 2.2vh, 24px) clamp(18px, 3.5vw, 52px);
-    background: linear-gradient(180deg, #18232a, #10191e); border-top: 1px solid #ddbb8060;
-    box-shadow: 0 -12px 36px #080e1644;
+  .home-inner { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+  .home-brand {
+    position: absolute; left: calc(clamp(16px, 2.5vw, 40px) + var(--sl)); top: calc(clamp(10px, 2.2vh, 24px) + var(--st));
   }
-  .home-brand h1 { font: 800 clamp(30px, 4.8vw, 64px)/.93 var(--display); margin: 0; text-transform: uppercase; letter-spacing: -.035em; color: #fff3df; text-shadow: 0 2px 0 #0008; white-space: nowrap; }
-  .home-brand p { margin: 6px 0 0; color: #c7c1b7; font-size: 12px; }
-  .home-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  .home-brand h1 {
+    margin: 0; font: 800 clamp(28px, 4.2vw, 58px)/.95 var(--display);
+    text-transform: uppercase; letter-spacing: -.03em; color: #fff4dd;
+    text-shadow: 0 2px 3px #10131c, 0 4px 14px #080b11c0; white-space: nowrap;
+  }
+  .home-modes {
+    position: absolute; bottom: calc(clamp(12px, 3vh, 30px) + var(--sb));
+    left: max(calc(10px + var(--sl)), calc((100% - 780px)/2));
+    right: max(calc(10px + var(--sr)), calc((100% - 780px)/2));
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(7px, 1.2vw, 14px);
+    pointer-events: auto;
+  }
   .home-modes button {
-    min-height: 62px; padding: 10px 12px; border-radius: 11px; text-align: center;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    color: #fff3df; background: #2b3438; border: 1px solid #d7bb8060;
+    min-height: clamp(48px, 7.8vh, 72px); padding: 8px 10px; border-radius: 12px;
+    text-align: center; display: grid; place-items: center;
+    background: linear-gradient(150deg, #18232be8, #121923ee); color: #fff4df;
+    border: 1px solid #f7d7a4a0; box-shadow: 0 5px 18px #060b1480, inset 0 1px 0 #ffffff20;
   }
-  .home-modes b { font: 800 clamp(18px,2vw,25px)/1 var(--display); white-space: nowrap; }
-  .home-modes small { font-size: 12px; font-weight: 500; opacity: .9; }
-  #homeAI { background: linear-gradient(135deg,#ffce73,#eaa13e); border-color: #ffe3a7; color: #2b1800; }
+  .home-modes b { font: 800 clamp(18px, 2.5vw, 27px)/1 var(--display); white-space: nowrap; }
+  #homeAI { background: linear-gradient(135deg,#ffe09a,#e9a64c); border-color: #ffeac0; color: #2b1800; }
+  @media (max-height: 520px) {
+    .home-modes { max-width: 660px; margin: 0 auto; }
+    .home-brand h1 { font-size: clamp(25px, 4vw, 42px); }
+  }
 
-  /* Compact landscape: one uncropped artwork beside all three modes. */
-  @media (orientation: landscape) and (max-height: 520px) {
-    #home { grid-template-columns: minmax(182px, 29%) minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
-    .home-stage { grid-column: 2; grid-row: 1; }
-    .home-inner { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 13px; padding: 13px; background: linear-gradient(90deg,#10191e,#19252b); border-top: 0; border-right: 1px solid #ddbb8060; box-shadow: none; }
-    .home-brand h1 { font-size: clamp(27px,4.5vw,45px); }
-    .home-brand p { margin-top: 5px; font-size: 11px; }
-    .home-modes { grid-template-columns: 1fr; gap: 7px; }
-    .home-modes button { min-height: 45px; padding: 6px 8px; gap: 3px; }
-    .home-modes b { font-size: 19px; }
-    .home-modes small { font-size: 10px; }
+  /* Không có giao diện dọc: hướng dẫn xoay máy nếu trình duyệt không tự khóa ngang. */
+  #rotateGate {
+    display: none; position: fixed; inset: 0; z-index: 2000; height: var(--game-height, 100%);
+    padding: calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));
+    background: radial-gradient(ellipse at 50% 38%, #24313a, #0b141b 72%); color: #fff4df;
+    align-items: center; justify-content: center; flex-direction: column; text-align: center; gap: 14px;
   }
-  /* Portrait: keep the eight faces inside the original wide group photo. */
+  #rotateGate svg { width: 78px; height: 78px; color: #ffce73; }
+  #rotateGate h2 { font: 800 30px/1.1 var(--display); margin: 0; }
+  #rotateGate p { color: #c8d0d3; max-width: 300px; font-size: 15px; line-height: 1.5; margin: 0 0 4px; }
+  #rotateTry { min-height: 48px; padding: 0 20px; background: #ffce73; color: #2b1800; border-color: #ffe3a7; }
   @media (orientation: portrait) {
-    #home { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .home-stage { flex: 0 1 auto; width: 100%; aspect-ratio: 1672 / 941; }
-    #homeGroup { width: 100%; height: 100%; }
-    .home-inner { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 16px; max-width: 480px; padding: 20px max(18px,5vw) 24px; border-top: 0; background: transparent; box-shadow: none; }
-    .home-brand { text-align: center; }
-    .home-brand h1 { font-size: clamp(40px,11vw,70px); }
-    .home-brand p { font-size: 13px; }
-    .home-modes { grid-template-columns: 1fr; gap: 8px; }
-    .home-modes button { min-height: 52px; flex-direction: row; justify-content: space-between; padding: 10px 15px; text-align: left; }
-    .home-modes b { font-size: 23px; }
-  }
-  @media (orientation: portrait) and (max-height: 610px) {
-    .home-inner { padding-top: 12px; padding-bottom: 12px; gap: 10px; }
-    .home-brand h1 { font-size: 38px; }
-    .home-brand p { margin-top: 3px; font-size: 11px; }
-    .home-modes { gap: 6px; }
-    .home-modes button { min-height: 44px; padding: 6px 12px; }
-    .home-modes b { font-size: 19px; }
+    #home, #lobby, #arena, #netPanel, #errBadge { visibility: hidden; pointer-events: none; }
+    #rotateGate { display: flex; }
   }
 
   /* ===== CHỌN TƯỚNG ===== */
@@ -327,25 +319,6 @@
     .pv-sk span { font-size: 10px; }
     #selectReady { min-width: 96px; padding: 0 8px; }
   }
-  @media (orientation: portrait) and (max-width: 720px) {
-    #lobby { padding-left: calc(12px + var(--sl)); }
-    .lobby-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .roster-col { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
-    .char-item { flex-direction: column; gap: 4px; padding: 0 0 6px; text-align: center; }
-    .ci-dot { width: 100%; height: 62px; align-self: auto; }
-    .ci-name { font-size: 12px; }
-    .pv-info { width: 56%; }
-    .pv-bar { flex-direction: column; }
-    #selectReady { min-height: 56px; }
-    .hud-top { left: calc(8px + var(--sl)); gap: 6px; }
-    .hud-mid { flex-direction: column; }
-    .clock-row { height: 32px; padding: 0 8px; font-size: 18px; }
-    .fc { flex: 1 1 0; }
-    .fc-elem { display: none; }
-    .hud-face { width: 34px; }
-    #toast { top: calc(166px + var(--st)); max-width: 80vw; }
-    #minimap { top: calc(94px + var(--st)); }
-  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -355,11 +328,11 @@
 <section id="home">
   <div class="home-stage"><img id="homeGroup" src="/menu-group-v197.webp" alt="Ảnh tập thể tám tướng Vượt Giới bên hoàng hôn" width="1672" height="941" decoding="async" fetchpriority="high"></div>
   <div class="home-inner">
-    <div class="home-brand"><h1>Vượt Giới</h1><p>Đấu trường anime, 8 tướng, 1 đấu 1</p></div>
+    <div class="home-brand"><h1>Vượt Giới</h1></div>
     <div class="home-modes">
-      <button id="homeAI"><b>Đấu AI</b><small>Thử sức với máy</small></button>
-      <button id="homeOnline"><b>Online 1v1</b><small>Đấu cùng bạn bè</small></button>
-      <button id="homePractice"><b>Phòng tập</b><small>Luyện kỹ năng</small></button>
+      <button id="homeAI"><b>Đấu AI</b></button>
+      <button id="homeOnline"><b>Online 1v1</b></button>
+      <button id="homePractice"><b>Phòng tập</b></button>
     </div>
   </div>
 </section>
@@ -373,7 +346,6 @@
       <button id="pvTimeBtn" type="button">🌅 Chiều tà</button>
       <button id="pvSfxBtn" class="active" type="button">🔊 SFX</button>
       <button id="pvFsBtn" type="button">⛶ Toàn màn hình</button>
-      <button id="pvLandscapeBtn" type="button">↻ Màn hình ngang</button>
     </div></details>
   </header>
 
@@ -420,7 +392,6 @@
         <button id="gTimeBtn" type="button">Đêm / Chiều</button>
         <button id="gSfxBtn" type="button">🔊 Âm</button>
         <button id="gFsBtn" type="button">⛶ Toàn màn</button>
-        <button id="gLandscapeBtn" type="button">↻ Màn hình ngang</button>
         <button id="gHelpBtn" type="button">Xem chiêu</button>
         <button id="gLobbyBtn" class="exit" type="button">Thoát trận</button>
       </div></details>
@@ -488,6 +459,15 @@
 
 <div id="netPanel" class="hidden"><div class="modal-card"><h2>Online 1v1</h2><p id="netStatus">Chọn chế độ</p><input id="netCode" maxlength="6" placeholder="Mã phòng" aria-label="Mã phòng" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="modal-btns"><button id="netHost" class="btn-duel">Tạo phòng</button><button id="netJoin" class="btn-practice">Vào phòng</button><button id="netCancel" class="pill">Hủy</button></div></div></div><div id="errBadge"></div>
 
+
+<section id="rotateGate" aria-labelledby="rotateTitle">
+  <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="13" y="27" width="54" height="31" rx="6"/><path d="M19 38v9M29 65h25M61 17c-9-9-24-12-36-3M25 14l8-1m-8 1 1-8"/>
+  </svg>
+  <h2 id="rotateTitle">Xoay điện thoại sang ngang</h2>
+  <p>Vượt Giới chỉ hỗ trợ màn hình ngang. Bật tự động xoay và xoay máy để tiếp tục chơi.</p>
+  <button id="rotateTry" type="button">Bật màn hình ngang</button>
+</section>
 
 <script>
 (() => {
@@ -1808,47 +1788,42 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     document.addEventListener("webkitfullscreenchange", syncFs);
   }
 
-  // Toggle both orientations without restarting the game.
-  const landscapeBtns = ["pvLandscapeBtn", "gLandscapeBtn"].map(id => document.getElementById(id));
+  // Chỉ cho phép chơi ở chiều ngang; không bao giờ yêu cầu khóa chiều dọc.
   const landscapeMedia = window.matchMedia("(orientation: landscape)");
+  const rotateTry = document.getElementById("rotateTry");
   let rotating = false;
+  const landscapeSurfaces = ["home", "lobby", "arena", "netPanel"].map(id => document.getElementById(id));
   function syncOrientation() {
-    landscapeBtns.forEach(b => {
-      b.textContent = landscapeMedia.matches ? "↻ Màn hình dọc" : "↻ Màn hình ngang";
-      b.disabled = rotating;
-    });
-  }
-  async function toggleOrientation() {
-    if (rotating) return;
-    const target = landscapeMedia.matches ? "portrait" : "landscape";
-    rotating = true; syncOrientation();
-    try {
-      try { if (!isFs() && fsReq) await fsReq.call(fsRoot); } catch (_) {}
-      if (!screen.orientation?.lock) throw new Error("unsupported");
-      await screen.orientation.lock(target);
-    } catch (_) {
-      try { screen.orientation?.unlock?.(); } catch (_) {}
-      if (landscapeMedia.matches !== (target === "landscape")) {
-        toast("Hãy bật tự động xoay và xoay điện thoại sang " + (target === "landscape" ? "ngang." : "dọc."), "#facc15");
-      }
-    } finally {
-      rotating = false; syncOrientation();
-      setTimeout(() => { resizeGame(); resizePv(); syncOrientation(); }, 200);
+    const blocked = !landscapeMedia.matches;
+    landscapeSurfaces.forEach(el => { el.inert = blocked; });
+    if (blocked) {
+      resetControls();
+      if (document.activeElement && landscapeSurfaces.some(el => el.contains(document.activeElement))) document.activeElement.blur();
     }
   }
-  // Keep orientation control visible; unsupported browsers show the manual rotation hint.
-  landscapeBtns.forEach(b => b.onclick = toggleOrientation);
+  async function lockLandscape() {
+    try { if (screen.orientation?.lock) await screen.orientation.lock("landscape"); } catch (_) {}
+  }
+  rotateTry.onclick = async () => {
+    if (rotating) return;
+    rotating = true; rotateTry.disabled = true;
+    try {
+      try { if (!isFs() && fsReq) await fsReq.call(fsRoot); } catch (_) {}
+      await lockLandscape();
+    } finally {
+      rotating = false; rotateTry.disabled = false; syncOrientation();
+    }
+  };
   function orientationFsChange() {
-    if (!isFs()) { try { screen.orientation?.unlock?.(); } catch (_) {} }
+    if (isFs()) lockLandscape();
+    else { try { screen.orientation?.unlock?.(); } catch (_) {} }
     syncOrientation();
   }
   document.addEventListener("fullscreenchange", orientationFsChange);
   document.addEventListener("webkitfullscreenchange", orientationFsChange);
   if (landscapeMedia.addEventListener) landscapeMedia.addEventListener("change", syncOrientation);
   else if (landscapeMedia.addListener) landscapeMedia.addListener(syncOrientation);
-  window.addEventListener("resize", syncOrientation);
   window.addEventListener("orientationchange", () => setTimeout(() => { resizeGame(); resizePv(); syncOrientation(); }, 200));
-  syncOrientation();
 
   // =========================================================================
   // 7. CAMERA BÁM NHÂN VẬT (SMOOTH FOLLOW + LOOK-AHEAD, KHÔNG KẸP BIÊN)
@@ -2154,7 +2129,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   const keys = new Set();
   const mouse = { active: false, down: false, sx: 0, sy: 0 }; // toạ độ màn hình: camera trôi thì điểm ngắm trôi theo
   window.addEventListener("keydown", (e) => {
-    if(e.target instanceof HTMLInputElement)return;
+    if(!landscapeMedia.matches || e.target instanceof HTMLInputElement)return;
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || (mode !== "DUEL" && mode !== "PRACTICE") || !p1) return;
@@ -2720,6 +2695,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   if(window.visualViewport)window.visualViewport.addEventListener('resize',syncViewport);
   window.addEventListener('resize',syncViewport);
   initQuality();
+  syncOrientation();
   syncViewport();
   selectChar(CHARS[0].id);
   requestAnimationFrame(loop);
