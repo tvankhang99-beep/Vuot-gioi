@@ -722,13 +722,13 @@
   for (const c of CHARS) c.skills.forEach((sk,i)=>{sk.cd=balancedCD[c.id][i];});
   CHARS.push({
     id:"kazane_arashi",name:"Kazane Arashi",elem:"Hệ Phong",role:"Đấu sĩ cơ động",color:"#a9bfff",color2:"#5368af",
-    hp:980,mp:100,mpRegen:12,speed:236,radius:20,atkCd:.44,atkRange:170,atkDmg:56,
+    hp:980,mp:100,mpRegen:12,speed:250,radius:20,atkCd:.44,atkRange:125,atkDmg:56,
     passiveName:"Khinh Phong & Ấn Thanh Âm",
-    desc:"Tóc xanh bạc, mũ cánh thiên thần, lưỡi cưa gió. Không chậm khi qua suối; giảm 40% thời gian Slow. Mỗi đòn hoặc chiêu trúng +1 ấn (tối đa 5, 6s), mỗi ấn +2% chạy/+4% đánh. Đủ 5: đòn kế +24 ST, hồi 5 MP khi trúng.",
+    desc:"Miễn chậm khi qua suối; giảm 40% thời gian Slow. Đòn/chiêu trúng +1 ấn (tối đa 5, 6s), mỗi ấn +2% chạy/+4% đánh. Đủ 5: đòn kế +24 ST, hồi 5 MP khi trúng.",
     skills:[
-      {key:"Q",name:"Phong Nhãn Trảm / Cưa Xoáy Chân Không",short:"Phong Nhãn",holdName:"Cưa Xoáy Chân Không",mp:15,cd:5.5,desc:"Tap: cung gió 230 tầm, 72 ST, đẩy nhẹ. HOLD: cưa gió bay tối đa 360, dừng khi va chạm, xoáy 1.8s (5 nhịp, tối đa 140 ST), hút nhẹ, gây ST cabin."},
-      {key:"E",name:"Cánh Lưu / Bão Tĩnh",short:"Cánh Lưu",holdName:"Bão Tĩnh",mp:20,cd:10,desc:"Tap: lướt 155, +8% chạy 1.2s. HOLD: lướt 215, vòng khí 1.8s thổi lệch đạn đánh thường, xua khói và giảm 50% ST vùng lửa; kết thúc đẩy nhẹ địch, 65 ST, chậm 1.2s. Không xuyên cabin."},
-      {key:"R",name:"Thanh Âm Vỡ / Lồng Bão Thiên Vũ",short:"Thanh Âm Vỡ",holdName:"Lồng Bão Thiên Vũ",mp:35,cd:24,desc:"Tap: lao 260 theo hướng ngắm, nổ bán kính 160, 118 ST, ngắt tụ lực 0.4s, đủ 5 ấn nếu trúng. HOLD: tiêu hết ấn, Mắt Bão bán kính 240 tại điểm cách 300, tồn tại 3.5s, chậm 25%, tối đa 100–140 ST tùy số ấn."}
+      {key:"Q",name:"Phong Ảnh Trảm / Hồi Phong Cưa",short:"Phong Ảnh Trảm",holdName:"Hồi Phong Cưa",mp:15,cd:5.5,desc:"Tap: lướt tối đa 110 rồi chém hẹp tầm 105, 72 ST. HOLD: ném cưa xa 360 rồi quay về vị trí hiện tại; mỗi lượt 60 ST, tối đa 120 ST và 1 ấn. Có thể đổi đường về bằng di chuyển."},
+      {key:"E",name:"Cánh Lưu / Bão Tĩnh",short:"Cánh Lưu",holdName:"Bão Tĩnh",mp:20,cd:7,holdCd:10,desc:"Tap: lướt 205, +18% chạy 1.2s, hồi 7s. HOLD: lướt 245, hồi 10s, vòng khí 1.8s thổi lệch đạn đánh thường, xua khói và giảm 50% ST vùng lửa; kết thúc đẩy nhẹ địch, 65 ST, chậm 1.2s. Không xuyên cabin."},
+      {key:"R",name:"Thanh Âm Vỡ / Thiên Vũ Phong Vực",short:"Thanh Âm Vỡ",holdName:"Thiên Vũ Phong Vực",mp:35,cd:24,desc:"Tap: lao 260 theo hướng ngắm, nổ bán kính 160, 118 ST, ngắt tụ lực 0.4s, đủ 5 ấn nếu trúng. HOLD: tiêu hết ấn, bão bám theo Kazane 3.5s (bán kính 145), +20% tốc chạy, chậm địch 25%, tối đa 100–140 ST. Vẫn chịu sát thương, choáng và trói."}
     ]
   });
   const STREAM = { y: 345, h: 118 };
@@ -1238,34 +1238,45 @@
   }
   function kazPush(fx,t,a,d){if(fx===gFx)shift(t,a,d);}
   function kazDash(fx,u,a,d){
-    if(fx!==gFx){u.swing=1;return;}
-    if(u.rootTimer>0)return;
-    const ox=u.x,oy=u.y;shift(u,a,d);
-    for(let i=0;i<5;i++){const v=i/5;fx.ghosts.push({x:ox+(u.x-ox)*v,y:oy+(u.y-oy)*v,life:.32+v*.1,maxLife:.42,color:KAZ_COLOR});}
+    if(fx!==gFx){u.swing=1;if(d>1)fx.ghosts.push({x:u.x,y:u.y,tx:u.x+Math.cos(a)*d,ty:u.y+Math.sin(a)*d,wind:true,life:.36,maxLife:.36,color:KAZ_COLOR});return;}
+    if(u.rootTimer>0||u.stunTimer>0)return;
+    const ox=u.x,oy=u.y;
+    // Stop the dash at an opposing wall; terrainMove separately handles cabins.
+    const dx=Math.cos(a),dy=Math.sin(a),n=Math.max(1,Math.ceil(d/8));let travel=0;
+    for(let i=1;i<=n;i++){const next=d*i/n;if(fx.walls.some(w=>w.owner!==u&&wallCross(w,ox+dx*travel,oy+dy*travel,ox+dx*next,oy+dy*next,u.radius||20)))break;travel=next;}
+    shift(u,a,travel);
+    if(dist(ox,oy,u.x,u.y)>1)fx.ghosts.push({x:ox,y:oy,tx:u.x,ty:u.y,wind:true,life:.36,maxLife:.36,color:KAZ_COLOR});
   }
   function kazArc(u,t,a,range,half){return !!t&&t.hp>0&&dist(u.x,u.y,t.x,t.y)<=range&&Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-u.y,t.x-u.x)-a),Math.cos(Math.atan2(t.y-u.y,t.x-u.x)-a)))<=half;}
   function kazZone(fx,u,kind,x,y,r,life,extra={}){const z={kind,owner:u,x,y,r,life,maxLife:life,color:'#a8bfff24',stroke:KAZ_COLOR,...extra};fx.zones.push(z);return z;}
   function kazRing(fx,x,y,r){fx.rings.push({x,y,r:8,maxR:r,color:KAZ_COLOR,life:.5,maxLife:.5,width:4});addParticles(fx,x,y,KAZ_COLOR,16,125,.45,3);}
   function kazaneCast(fx,u,t,k,h){
     const a=safeNum(u.aim,0),c=Math.cos(a),s=Math.sin(a);u.swing=1;u.recoil=1;
-    const arc=(range,half,dmg,physical,push=0)=>{
-      fx.slashes.push({x:u.x,y:u.y,r:range*.83,angle:a,life:.32,maxLife:.32,color:KAZ_COLOR,width:7});
-      if(!kazArc(u,t,a,range,half)||!kazClear(fx,u.x,u.y,t.x,t.y,u))return false;
+    const arc=(range,half,dmg,physical,push=0,origin=u)=>{
+      fx.slashes.push({x:origin.x,y:origin.y,r:range*.93,angle:a,half,life:.24,maxLife:.24,color:KAZ_COLOR,width:4.5});
+      if(!kazArc(origin,t,a,range,half)||!kazClear(fx,origin.x,origin.y,t.x,t.y,u))return false;
       const ok=kazHit(fx,u,t,dmg,physical);if(ok&&push)kazPush(fx,t,a,push);return ok;
     };
     if(k==='atk'){
       const full=(u.kazMarks||0)>=5;
-      if(full){u.kazMarks=0;u.kazMarkTime=0;const ok=arc(225,.82,u.atkDmg+24,true);if(ok)u.mp=Math.min(u.maxMp,u.mp+5);}
-      else if(arc(u.atkRange,.95,u.atkDmg,true))kazMark(u);
+      if(full){u.kazMarks=0;u.kazMarkTime=0;const ok=arc(170,.60,u.atkDmg+24,true);if(ok)u.mp=Math.min(u.maxMp,u.mp+5);}
+      else if(arc(u.atkRange,.65,u.atkDmg,true))kazMark(u);
       return;
     }
     if(k===0){
-      if(!h){if(arc(230,1.05,72,false,28))kazMark(u);}
-      else kazZone(fx,u,'kazSaw',u.x+c*25,u.y+s*25,60,2.6,{a,travel:335,stationary:false,tick:0,pulses:0,marked:false});
+      if(!h){
+        let d=110;
+        // Do not overshoot a nearby opponent in the line of the lunge.
+        if(t&&t.hp>0){const dx=t.x-u.x,dy=t.y-u.y,along=dx*c+dy*s,side=Math.abs(-dx*s+dy*c),gap=(u.radius||20)+(t.radius||20)+6;
+          if(along>=0&&side<gap&&along<d+gap)d=Math.max(0,Math.min(d,along-gap));}
+        kazDash(fx,u,a,d);
+        const point=fx===gFx?u:{x:u.x+c*d,y:u.y+s*d};
+        if(arc(105,.60,72,false,0,point))kazMark(u);
+      }else kazZone(fx,u,'kazSaw',u.x+c*25,u.y+s*25,30,2.8,{a,travel:335,returning:false,hitOut:false,hitBack:false,marked:false});
       return;
     }
     if(k===1){
-      kazDash(fx,u,a,h?215:155);kazRing(fx,u.x,u.y,h?106:60);
+      u.kazEHold=h; kazDash(fx,u,a,h?245:205);kazRing(fx,u.x,u.y,h?106:60);
       if(h){u.kazGuard=1.8;kazZone(fx,u,'kazGuard',u.x,u.y,106,1.8);}
       else u.kazHaste=1.2;
       return;
@@ -1280,8 +1291,8 @@
         }
       }else{
         const marks=u.kazMarks||0;u.kazMarks=0;u.kazMarkTime=0;
-        const x=fx===gFx?clamp(u.x+c*300,40,WORLD_W-40):u.x+c*180,y=fx===gFx?clamp(u.y+s*300,40,WORLD_H-40):u.y+s*180;
-        kazZone(fx,u,'kazStorm',x,y,240,3.5,{dmg:20+1.6*marks,tick:.06,pulses:0});kazRing(fx,x,y,240);
+        u.kazStormTimer=3.5;
+        kazZone(fx,u,'kazStorm',u.x,u.y,145,3.5,{dmg:20+1.6*marks,tick:.06,pulses:0});kazRing(fx,u.x,u.y,145);
       }
     }
   }
@@ -1292,27 +1303,35 @@
       const u=z.owner,t=fx===gFx?(u===p1?p2:p1):pvDummy;
       if(!u||u.hp<=0){z.life=0;continue;}
       if(z.kind==='kazSaw'){
-        if(!z.stationary){
-          const step=Math.min(z.travel,650*dt),nx=z.x+Math.cos(z.a)*step,ny=z.y+Math.sin(z.a)*step;
-          const wall=fx===gFx&&fx.walls.some(w=>w.owner!==u&&wallCross(w,z.x,z.y,nx,ny,12));
-          if(wall){kazRing(fx,z.x,z.y,45);z.life=0;continue;}
-          const cabin=fx===gFx&&obstacles.find(o=>o.alive&&o.kind==='cabin'&&wallCross({...o,angle:0},z.x,z.y,nx,ny,12));
-          if(cabin){z.cabinId=cabin.id;z.stationary=true;}
-          else{z.x=fx===gFx?clamp(nx,30,WORLD_W-30):nx;z.y=fx===gFx?clamp(ny,30,WORLD_H-30):ny;z.travel-=step;
-            if(z.travel<=.01||(t&&dist(z.x,z.y,t.x,t.y)<=32+(t.radius||20)))z.stationary=true;}
-          if(z.stationary){z.life=1.8;z.maxLife=1.8;z.tick=0;}
-        }
-        if(z.stationary){
-          z.tick-=dt;if(z.tick<=1e-8&&z.pulses<5&&z.life>0){z.tick+=.36;z.pulses++;
-            const cabin=fx===gFx&&obstacles.find(o=>o.id===z.cabinId&&o.alive);if(cabin){cabin.hp=Math.max(0,cabin.hp-32);if(cabin.hp<=0){cabin.alive=false;addFloat(fx,cabin.x,cabin.y,'VỠ CABIN!',KAZ_COLOR);}}
-            if(t&&dist(z.x,z.y,t.x,t.y)<=z.r+(t.radius||20)&&kazClear(fx,z.x,z.y,t.x,t.y,u)&&kazHit(fx,u,t,28,false)){if(!z.marked){kazMark(u);z.marked=true;}const d=dist(z.x,z.y,t.x,t.y);if(d>20)kazPush(fx,t,Math.atan2(z.y-t.y,z.x-t.x),Math.min(10,d-20));}
-            kazRing(fx,z.x,z.y,z.r);
+        const ox=z.x,oy=z.y,back=z.returning;
+        const gap=dist(ox,oy,u.x,u.y);
+        if(back&&gap<=18){z.life=0;continue;}
+        const a=back?Math.atan2(u.y-oy,u.x-ox):z.a,step=Math.min(back?gap:z.travel,(back?780:650)*dt);
+        const tx=ox+Math.cos(a)*step,ty=oy+Math.sin(a)*step;
+        const nx=fx===gFx?clamp(tx,30,WORLD_W-30):tx,ny=fx===gFx?clamp(ty,30,WORLD_H-30):ty;
+        const wall=fx===gFx&&fx.walls.some(w=>w.owner!==u&&wallCross(w,ox,oy,nx,ny,12));
+        if(wall){kazRing(fx,ox,oy,34);z.life=0;continue;}
+        const cabin=fx===gFx&&obstacles.find(o=>o.alive&&o.kind==='cabin'&&wallCross({...o,angle:0},ox,oy,nx,ny,12));
+        if(cabin){
+          if(back){z.life=0;continue;}
+          cabin.hp=Math.max(0,cabin.hp-45);if(cabin.hp<=0){cabin.alive=false;addFloat(fx,cabin.x,cabin.y,'VỠ CABIN!',KAZ_COLOR);}
+          z.returning=true;kazRing(fx,ox,oy,34);
+        }else{
+          z.x=nx;z.y=ny;
+          // Swept hit test: one hit outgoing and one returning, even at high projectile speed.
+          const dx=nx-ox,dy=ny-oy,den=dx*dx+dy*dy,k=t&&den>0?clamp(((t.x-ox)*dx+(t.y-oy)*dy)/den,0,1):0;
+          const flag=back?'hitBack':'hitOut',hx=ox+dx*k,hy=oy+dy*k;
+          if(t&&!z[flag]&&dist(hx,hy,t.x,t.y)<=z.r+(t.radius||20)&&kazClear(fx,hx,hy,t.x,t.y,u)){
+            z[flag]=true;if(kazHit(fx,u,t,60,false)&&!z.marked){kazMark(u);z.marked=true;}kazRing(fx,hx,hy,32);
           }
+          if(!back){z.travel-=step;if(z.travel<=.01||Math.abs(nx-tx)>.01||Math.abs(ny-ty)>.01)z.returning=true;}
+          else if(dist(nx,ny,u.x,u.y)<=18){z.life=0;continue;}
         }
       }else if(z.kind==='kazGuard'){
         z.x=u.x;z.y=u.y;
         if(z.life<=dt){kazRing(fx,z.x,z.y,130);if(t&&dist(z.x,z.y,t.x,t.y)<=130&&kazClear(fx,z.x,z.y,t.x,t.y,u)&&kazHit(fx,u,t,65,false)){kazMark(u);t.slowTimer=Math.max(t.slowTimer||0,1.2);kazPush(fx,t,Math.atan2(t.y-z.y,t.x-z.x),36);}}
       }else if(z.kind==='kazStorm'){
+        z.x=u.x;z.y=u.y;
         const inside=t&&dist(z.x,z.y,t.x,t.y)<=z.r&&kazClear(fx,z.x,z.y,t.x,t.y,u);
         if(inside)t.kazSlow=Math.max(t.kazSlow||0,.15);
         z.tick-=dt;if(z.tick<=1e-8&&z.pulses<5){z.tick+=.7;z.pulses++;kazRing(fx,z.x,z.y,z.r);if(inside)kazHit(fx,u,t,z.dmg,false);}
@@ -1641,7 +1660,12 @@
     }
     for (const g of fx.ghosts) {
       ctx.save(); ctx.globalAlpha = clamp(g.life / g.maxLife, 0, 0.5);
-      ctx.fillStyle = g.color; ctx.beginPath(); ctx.arc(g.x, g.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if(g.wind){
+        const dx=g.tx-g.x,dy=g.ty-g.y,d=Math.hypot(dx,dy);ctx.translate(g.x,g.y);ctx.rotate(Math.atan2(dy,dx));
+        const f=clamp(g.life/g.maxLife,0,1),grad=ctx.createLinearGradient(0,0,d,0);
+        grad.addColorStop(0,'transparent');grad.addColorStop(.45,g.color);grad.addColorStop(1,'#effaff');ctx.strokeStyle=grad;ctx.lineCap='round';
+        for(let i=-2;i<=2;i++){ctx.globalAlpha=f*(i===0?.8:.42);ctx.lineWidth=i===0?4:2;ctx.beginPath();ctx.moveTo(d*.08*Math.abs(i),i*8);ctx.quadraticCurveTo(d*.5,i*15,d-Math.abs(i)*12,i*3);ctx.stroke();}
+      }else{ctx.fillStyle = g.color; ctx.beginPath(); ctx.arc(g.x, g.y, 16, 0, Math.PI * 2); ctx.fill();}ctx.restore();
     }
     if (fx.tree) {
       const tr = fx.tree;
@@ -1661,7 +1685,7 @@
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
       ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(s.x, s.y, safeR(s.r), s.angle - 1.05, s.angle + 1.05); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.arc(s.x, s.y, safeR(s.r), s.angle - (s.half??1.05), s.angle + (s.half??1.05)); ctx.stroke(); ctx.restore();
     }
     for (const b of fx.bolts) drawBolt(ctx, b.x1, b.y1, b.x2, b.y2, b.color, b.width || 3, b.chaos || 14);
     for (const p of fx.proj) {
@@ -1736,7 +1760,7 @@
         b.setAttribute("aria-label", (hold ? "Xem thử giữ " : "Xem thử ") + sk.name);
         b.addEventListener(window.PointerEvent ? "pointerdown" : "click", (e) => {
           e.stopPropagation(); pvEnt.aim = 0;
-          document.getElementById("pvDesc").textContent = `${hold?sk.holdName:sk.short} · ${sk.mp} MP · hồi ${sk.cd}s\n${sk.desc}`;
+          document.getElementById("pvDesc").textContent = `${hold?sk.holdName:sk.short} · ${sk.mp} MP · hồi ${hold&&sk.holdCd?sk.holdCd:sk.cd}s\n${sk.desc}`;
           castSkillFx(pvFx, pvEnt, pvDummy, slot, (t, d, c) => {
             t.flashTimer = 0.14; addParticles(pvFx, t.x, t.y, c, 14, 130, 0.45, 3.5);
             addFloat(pvFx, t.x, t.y - 34, `-${d}`, c);
@@ -1815,7 +1839,7 @@ for (const k in FIGS) { const u = "data:image/svg+xml;charset=utf-8," + encodeUR
   function vignette(g,w,h,night,t){const key=w+'|'+h+'|'+night;if(key!==vigKey){vigKey=key;vigGrad=g.createRadialGradient(w*.5,h*.5,Math.min(w,h)*.23,w*.5,h*.5,Math.max(w,h)*.7);vigGrad.addColorStop(0,'transparent');vigGrad.addColorStop(1,night?'rgba(3,9,23,.48)':'rgba(12,20,24,.27)');}g.fillStyle=vigGrad;g.fillRect(0,0,w,h);if(quality>0){g.save();g.globalAlpha=.20;g.fillStyle=night?'#86cfff':'#ffe7a0';for(let i=0;i<(quality===2?36:18);i++){let x=(i*93+t*(5+i%4))%w,y=(i*59+Math.sin(t*.6+i)*11+h)%h;g.beginPath();g.arc(x,y,1+i%2*.5,0,7);g.fill();}g.restore();}}
   const oldFxDraw=drawFxLayers;drawFxLayers=function(g,fx,night){const t=performance.now()/1000;g.save();for(const z of fx.zones){if(z.kind==='realm')continue;const col=z.stroke||'#7dd3fc',r=z.r;g.globalAlpha=.33;const grad=g.createRadialGradient(z.x,z.y,0,z.x,z.y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(z.x-r,z.y-r,r*2,r*2);g.globalAlpha=.8;g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([5,10]);g.beginPath();g.arc(z.x,z.y,r*.83,t,t+7);g.stroke();g.setLineDash([]);for(let i=0;i<(quality===0?5:12);i++){let a=i*6.283/12+t*(z.kind==='magnet'?-2:1);let x=z.x+Math.cos(a)*r*.73,y=z.y+Math.sin(a)*r*.73;g.fillStyle=col;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}}
     g.globalAlpha=1;g.globalCompositeOperation='lighter';for(const p of fx.proj){const col=p.color||'#7dd3fc',r=Math.min(p.r*2.1+8,150),a=Math.atan2(p.vy,p.vx);g.save();g.translate(p.x,p.y);g.rotate(a);let grad=g.createLinearGradient(-r*2.6,0,r,0);grad.addColorStop(0,'transparent');grad.addColorStop(.7,col);grad.addColorStop(1,'#fff');g.fillStyle=grad;g.globalAlpha=.75;g.beginPath();g.moveTo(-r*2.6,0);g.quadraticCurveTo(-r*.3,-r*.8,r*.5,-r*.4);g.quadraticCurveTo(r*1.3,0,r*.5,r*.4);g.quadraticCurveTo(-r*.3,r*.8,-r*2.6,0);g.fill();g.restore();}
-    for(const s of fx.slashes){g.globalAlpha=.24*clamp(s.life/s.maxLife,0,1);g.strokeStyle=s.color;g.lineWidth=s.width*3;g.beginPath();g.arc(s.x,s.y,s.r,s.angle-1.05,s.angle+1.05);g.stroke();}for(const r of fx.rings){g.globalAlpha=.23*clamp(r.life/r.maxLife,0,1);g.strokeStyle=r.color;g.lineWidth=(r.width||4)*3;g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.stroke();}g.restore();const rz=fx.zones.filter(z=>z.kind==='realm');oldFxDraw(g,rz.length?Object.assign({},fx,{zones:fx.zones.filter(z=>z.kind!=='realm')}):fx,night);for(const z of rz)drawRealm(g,z,t,night);};
+    for(const s of fx.slashes){g.globalAlpha=.24*clamp(s.life/s.maxLife,0,1);g.strokeStyle=s.color;g.lineWidth=s.width*3;g.beginPath();g.arc(s.x,s.y,s.r,s.angle-(s.half??1.05),s.angle+(s.half??1.05));g.stroke();}for(const r of fx.rings){g.globalAlpha=.23*clamp(r.life/r.maxLife,0,1);g.strokeStyle=r.color;g.lineWidth=(r.width||4)*3;g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.stroke();}g.restore();const rz=fx.zones.filter(z=>z.kind==='realm');oldFxDraw(g,rz.length?Object.assign({},fx,{zones:fx.zones.filter(z=>z.kind!=='realm')}):fx,night);for(const z of rz)drawRealm(g,z,t,night);};
 function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.min(1,z.life/0.8);g.save();g.globalAlpha=.16*k+.03*Math.sin(t*2)*k;g.fillStyle='#16a34a';g.fillRect(-200,-200,WORLD_W+400,WORLD_H+400);g.globalAlpha=.5*k;g.strokeStyle='#4ade80';g.lineWidth=2;const cx=z.x,cy=z.y;for(let i=0;i<14;i++){const a=i*Math.PI*2/14+t*.12;g.beginPath();g.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=9;s++){const r=s*95,aa=a+Math.sin(s*1.3+i+t)*.12;px=cx+Math.cos(aa)*r;py=cy+Math.sin(aa)*r*.9;g.lineTo(px,py);}g.stroke();}g.globalAlpha=.7*k;g.strokeStyle='#a3e635';g.lineWidth=3;g.setLineDash([10,16]);for(const rr of [230,420,640]){g.beginPath();g.arc(cx,cy,rr,t*.3,t*.3+7);g.stroke();}g.setLineDash([]);g.globalAlpha=.88*k;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(cx+14,cy+30,86,40,0,0,7);g.fill();g.fillStyle='#5b4326';g.fillRect(cx-13,cy-34,26,64);g.fillStyle='#3f2d18';g.fillRect(cx+2,cy-34,11,64);for(let i=0;i<16;i++){const a=i*2.4,r=26+(i%5)*13;const x=cx+Math.cos(a)*r,y=cy-52+Math.sin(a)*r*.75,rr=24+(i%4)*5;const gr=g.createRadialGradient(x-6,y-6,2,x,y,rr);gr.addColorStop(0,night?'#4d8f5c':'#86c25a');gr.addColorStop(1,night?'#1b4a33':'#2f7a3d');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill();}g.fillStyle='#fde047';g.globalAlpha=.8*k;for(let i=0;i<10;i++){const a=t*.8+i*.63;g.beginPath();g.arc(cx+Math.cos(a)*(60+i*5),cy-50+Math.sin(a*1.3)*50,2.2,0,7);g.fill();}g.restore();}
 
 
@@ -1833,7 +1857,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     for(const v of fx.iceVisual||[]){g.save();g.translate(v.x,v.y);g.rotate(v.a);const f=clamp(v.life/.45,0,1), n=v.wide?detail*2:detail;g.globalAlpha=f*.85;
       for(let i=0;i<n;i++){const x=v.range*(i+.5)/n, y=Math.sin(i*8.7)*Math.min(v.wide?125:x*Math.tan(v.half)*.75,125), h=12+(i%4)*7;g.save();g.translate(x,y);g.rotate(Math.sin(i)*.4);const gr=g.createLinearGradient(-h,0,h,0);gr.addColorStop(0,'#172b49');gr.addColorStop(.5,'#78b8df');gr.addColorStop(1,'#effaff');g.fillStyle=gr;g.beginPath();g.moveTo(-h*.55,h*.4);g.lineTo(-h*.15,-h);g.lineTo(h*.65,-h*.3);g.lineTo(h*.4,h*.5);g.closePath();g.fill();g.strokeStyle='#c9f3ff';g.lineWidth=1;g.stroke();g.restore();}g.restore();}
     g.restore();previousVfx(g,fx,night);g.save();g.globalCompositeOperation='lighter';
-    for(const s of fx.slashes){const f=clamp(s.life/s.maxLife,0,1),r=safeR(s.r),w=Math.min(r*.65,(s.width||6)*3.2);g.save();g.translate(s.x,s.y);g.rotate(s.angle);g.globalAlpha=f*.85;const gr=g.createRadialGradient(0,0,Math.max(0,r-w),0,0,r+w*.2);gr.addColorStop(0,'transparent');gr.addColorStop(.65,s.color);gr.addColorStop(.9,'#ffffff');gr.addColorStop(1,'transparent');g.fillStyle=gr;g.beginPath();g.arc(0,0,r+w*.2,-1.05,1.05);g.arc(0,0,Math.max(.1,r-w),1.05,-1.05,true);g.closePath();g.fill();g.fillStyle=s.color;for(let i=0;i<detail;i++){const a=-1.05+2.1*i/detail,rr=r+(1-f)*(8+i%4*5);g.globalAlpha=f*.65;g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr,1+i%3,0,6.283);g.fill();}g.restore();}
+    for(const s of fx.slashes){const f=clamp(s.life/s.maxLife,0,1),r=safeR(s.r),w=Math.min(r*.65,(s.width||6)*3.2),half=s.half??1.05;g.save();g.translate(s.x,s.y);g.rotate(s.angle);g.globalAlpha=f*.85;const gr=g.createRadialGradient(0,0,Math.max(0,r-w),0,0,r+w*.2);gr.addColorStop(0,'transparent');gr.addColorStop(.65,s.color);gr.addColorStop(.9,'#ffffff');gr.addColorStop(1,'transparent');g.fillStyle=gr;g.beginPath();g.arc(0,0,r+w*.2,-half,half);g.arc(0,0,Math.max(.1,r-w),half,-half,true);g.closePath();g.fill();g.fillStyle=s.color;for(let i=0;i<detail;i++){const a=-half+2*half*i/detail,rr=r+(1-f)*(8+i%4*5);g.globalAlpha=f*.65;g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr,1+i%3,0,6.283);g.fill();}g.restore();}
     for(const r of fx.rings){const f=clamp(r.life/r.maxLife,0,1),rr=safeR(r.r);g.globalAlpha=f*.55;g.strokeStyle=r.color;g.lineWidth=2;for(let i=0;i<detail;i++){const a=i*6.283/detail+t*.5;g.beginPath();g.arc(r.x,r.y,rr*.86,a,a+.15);g.stroke();}g.globalAlpha=f*.35;g.beginPath();g.arc(r.x,r.y,rr*.72,0,6.283);g.stroke();}
     for(const p of fx.proj){const r=safeR(p.r),a=Math.atan2(p.vy,p.vx);g.save();g.translate(p.x,p.y);g.rotate(a);g.globalAlpha=.8;g.fillStyle='#fff';g.beginPath();g.ellipse(0,0,r*.65,r*.3,0,0,6.283);g.fill();g.fillStyle=p.color;for(let i=0;i<detail;i++){const x=-r*(1+i*.48),y=Math.sin(i*2.3+t*12)*r*.65;g.globalAlpha=.55*(1-i/detail);g.fillRect(x,y,Math.max(1,r*.35),Math.max(1,r*.15));}g.restore();}
     for(const b of fx.bolts){g.globalAlpha=.25;g.strokeStyle=b.color;g.lineWidth=(b.width||3)*4;g.beginPath();g.moveTo(b.x1,b.y1);g.lineTo(b.x2,b.y2);g.stroke();}
@@ -1888,7 +1912,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     btn.type = "button"; btn.className = "char-item"; btn.dataset.id = c.id;
     btn.style.setProperty("--c", c.color);
     btn.innerHTML = `
-      <div class="ci-dot"><img src="${ART[c.id].portrait}" alt=""></div>
+      <div class="ci-dot"><img src="${selectArtFiles[c.id]||ART[c.id].portrait}" alt="" decoding="async"></div>
       <div class="ci-meta">
         <span class="ci-name">${c.name}</span><span class="ci-elem">${c.elem}</span>
       </div>
@@ -1992,7 +2016,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function phaseHouse(f){return flying(f)||(f.charId==='ngo_tu_thanh'&&(f.followSmoke>0||f.houseSmoke>0));}
   function movementBoost(f,includeStealth=true){
     const stealth=includeStealth&&f.stealthTimer>0,smoke=f.smokeBuffTimer>0;
-    if(f.charId==='kazane_arashi')return Math.min(1.18,1+.02*(f.kazMarks||0)+(f.kazHaste>0?.08:0));
+    if(f.charId==='kazane_arashi')return Math.min(1.24,1+.02*(f.kazMarks||0)+(f.kazHaste>0?.18:0)+(f.kazStormTimer>0?.20:0));
     if(f.charId==='ngo_tu_thanh')return Math.min((smoke?1.15:1)*(stealth?1.2:1),1.25);
     if(f.charId==='zuika_yasumi')return (smoke?1.3:1)*(stealth?1.15:1);
     return (smoke?1.3:1)*(stealth?1.45:1);
@@ -2092,7 +2116,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       const btn = document.getElementById(i === 0 ? "btnQ" : i === 1 ? "btnE" : "btnR");
       btn.style.setProperty("--c", p1.color);
       btn.classList.remove("auto");
-      btn.dataset.desc = `[${sk.key}] ${sk.name} (${sk.mp} MP · CD ${sk.cd}s) — ${sk.desc}`;
+      btn.dataset.desc = `[${sk.key}] ${sk.name} (${sk.mp} MP · CD ${sk.cd}${sk.holdCd?"/"+sk.holdCd:""}s) — ${sk.desc}`;
     }
   }
 
@@ -2221,7 +2245,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       user.aim = Number.isFinite(directedAim)?directedAim:getSafeAimAngle(user, opp);
       user.mp = Math.max(0, user.mp - cost);
       if(user.hp<user.maxHp&&gFx.zones.some(z=>z.kind==='manaPollen'&&z.owner!==user&&dist(z.x,z.y,user.x,user.y)<=z.r)){user.mp=Math.max(0,user.mp-8);applyDmg(user,45,'#eab308');user.stunTimer=Math.max(user.stunTimer,.25);addFloat(gFx,user.x,user.y-42,'KHÓA MANA','#fde047');}
-      user.cds[slot] = sk.cd * ({}[user.charId]||[1,1,1])[slot];
+      user.cds[slot] = (isHold&&sk.holdCd?sk.holdCd:sk.cd) * ({}[user.charId]||[1,1,1])[slot];
       castSkillFx(gFx, user, opp, slot, (t, d, c) => applyDmg(t, d, c, false, true), isHold);
       if (!user.isBot) {
         flashBtn(btnId, "flash-ok");
@@ -2252,7 +2276,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
       tryCastSkill(p1, slot, false); return;
     }
     charge.active = true; charge.slot = slot; charge.source = source; charge.pid = pid;
-    charge.t = 0; charge.fullNotified = false; charge.tickAcc = 0;
+    charge.t = 0; charge.startedAt=performance.now(); charge.fullNotified = false; charge.tickAcc = 0;
     charge.startX = sx; charge.startY = sy;
     charge.aim = !mouse.active && Math.hypot(p1.vx,p1.vy)>10 && ((p1.charId==="sang_hoang"&&slot===1)||(p1.charId==="zuika_yasumi"&&slot>0)||(p1.charId==="kazane_arashi"&&slot===1)) ? Math.atan2(p1.vy,p1.vx) : getSafeAimAngle(p1,p2);
     const btn = getBtnBySlot(slot);
@@ -2262,7 +2286,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function releaseCharge() {
     if (!charge.active) return;
     const slot = charge.slot;
-    const isHold = charge.t >= HOLD_THRESHOLD;
+    const isHold = (p1?.charId==="kazane_arashi"?Math.max(charge.t,(performance.now()-charge.startedAt)/1000):charge.t) >= HOLD_THRESHOLD;
     const aimToUse = charge.aim;
     cancelCharge();
     if (p1 && aimToUse != null && Number.isFinite(aimToUse)) p1.aim = aimToUse;
@@ -2388,7 +2412,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         pvEnt.x = w * 0.24; pvEnt.y = h * 0.68;
         pvDummy.x = w * 0.54; pvDummy.y = h * 0.68;
         pvEnt.waterRecast=Math.max(0,(pvEnt.waterRecast||0)-dt);pvEnt.flood=Math.max(0,(pvEnt.flood||0)-dt);pvEnt.hoiQuangTimer=Math.max(0,pvEnt.hoiQuangTimer-dt);
-        if(pvEnt.charId==="kazane_arashi"){pvEnt.kazMarkTime=Math.max(0,(pvEnt.kazMarkTime||0)-dt);if(!pvEnt.kazMarkTime)pvEnt.kazMarks=0;for(const k of ["kazGuard","kazHaste","kazLift"])pvEnt[k]=Math.max(0,(pvEnt[k]||0)-dt);}
+        if(pvEnt.charId==="kazane_arashi"){pvEnt.kazMarkTime=Math.max(0,(pvEnt.kazMarkTime||0)-dt);if(!pvEnt.kazMarkTime)pvEnt.kazMarks=0;for(const k of ["kazGuard","kazHaste","kazLift","kazStormTimer"])pvEnt[k]=Math.max(0,(pvEnt[k]||0)-dt);}
         pvEnt.recoil = Math.max(0, pvEnt.recoil - dt * 5);
         pvEnt.swing = Math.max(0, pvEnt.swing - dt * 5);
         pvEnt.loiVucTimer = Math.max(0, pvEnt.loiVucTimer - dt);
@@ -2427,7 +2451,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         // Update charge progress
         if (charge.active&&p1.kazInterrupt>0)cancelCharge();
         if (charge.active) {
-          charge.t += dt;
+          charge.t = p1?.charId==="kazane_arashi"?Math.max(charge.t,(performance.now()-charge.startedAt)/1000):charge.t+dt;
           if (charge.source === "key" && mouse.active) { charge.aim = null; charge.aim = getSafeAimAngle(p1, p2); } // giữ phím chiêu vẫn ngắm theo chuột
           charge.tickAcc += dt;
           const pct = clamp(charge.t / HOLD_THRESHOLD, 0, 1);
@@ -2483,7 +2507,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             p2.aim = Math.atan2(p1.y - p2.y, p1.x - p2.x);
             if (p2.aiTimer <= 0) {
               p2.aiTimer = 0.7;
-              const pref = p2.charId === "zuika_yasumi" ? 145 : p2.charId==="kazane_arashi"?135: p2.atkRange < 180 ? 95 : 290;
+              const pref = p2.charId === "zuika_yasumi" ? 145 : p2.charId==="kazane_arashi"?100: p2.atkRange < 180 ? 95 : 290;
               const push = d > pref ? 1 : -0.6;
               p2.aiDx = Math.cos(p2.aim) * push + (Math.random() - 0.5) * 0.9;
               p2.aiDy = Math.sin(p2.aim) * push + (Math.random() - 0.5) * 0.9;
@@ -2497,7 +2521,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
 
           for (const f of [p1, p2]) {
             for(const key of ['smokeCd','smokeImmune','waterRecast','flood','pollenTime','pollenDrop','solariSlowTimer']){const was=f[key]||0;f[key]=Math.max(0,was-(key==='solariSlowTimer'?kazSlowDt(f,dt):dt));if(was>0&&f[key]===0){if(key==='waterRecast')f.cds[1]=f.skills[1].cd;if(key==='flood')f.cds[2]=f.skills[2].cd;if(key==='pollenTime')f.pollen=0;}}
-            if(f.charId==='kazane_arashi'){f.kazMarkTime=Math.max(0,(f.kazMarkTime||0)-dt);if(!f.kazMarkTime)f.kazMarks=0;for(const key of ['kazHaste','kazGuard','kazLift'])f[key]=Math.max(0,(f[key]||0)-dt);}
+            if(f.charId==='kazane_arashi'){f.kazMarkTime=Math.max(0,(f.kazMarkTime||0)-dt);if(!f.kazMarkTime)f.kazMarks=0;for(const key of ['kazHaste','kazGuard','kazLift','kazStormTimer'])f[key]=Math.max(0,(f[key]||0)-dt);}
             f.kazSlow=Math.max(0,(f.kazSlow||0)-kazSlowDt(f,dt));f.kazInterrupt=Math.max(0,(f.kazInterrupt||0)-dt);
             autoHoiQuang(f);
             if(f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
@@ -2686,7 +2710,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           const el = document.getElementById(`cd${i}`);
           const btn = getBtnBySlot(i);
           btn.classList.toggle("cool", cd > 0.05); btn.classList.toggle("nomp", p1.mp < Number(document.getElementById(`mp${i}`).textContent));
-          if (cd > 0.05) { hudText(el.id, cd < 1 ? cd.toFixed(1) : Math.ceil(cd)); el.style.setProperty("--p", Math.min(1, cd / p1.skills[i].cd).toFixed(3)); el.classList.remove("hidden"); btn.classList.remove("ready"); }
+          if (cd > 0.05) { hudText(el.id, cd < 1 ? cd.toFixed(1) : Math.ceil(cd)); el.style.setProperty("--p", Math.min(1, cd / (p1.skills[i].holdCd && p1.kazEHold?p1.skills[i].holdCd:p1.skills[i].cd)).toFixed(3)); el.classList.remove("hidden"); btn.classList.remove("ready"); }
           else { el.classList.add("hidden"); btn.classList.toggle("ready", p1.mp >= p1.skills[i].mp); }
         }
 
@@ -2740,12 +2764,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
   function netBind(c,alreadyOpen=false){
     N.conn=c;
-    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:200});};
+    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:201});};
     c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});
     c.on('data',d=>{
       if(N.conn!==c||!d||typeof d!=='object')return;
       N.lastRx=performance.now();
-      if(d.t==='hello'){if(d.v!==200)netLost();return;}
+      if(d.t==='hello'){if(d.v!==201)netLost();return;}
       if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();return;}
       if(d.t==='start'&&Number.isSafeInteger(d.round)&&d.round===(N.round||0)+1&&N.ready&&d.char===N.otherReady&&(!N.started||mode==='END')){netStart(d.char,d.night,d.round);return;}
       if(!N.started||d.round!==N.round)return;
