@@ -729,7 +729,7 @@
   for(const c of CHARS){const n=skillNamesV183[c.id];const old=c.passiveName;c.passiveName=n[0]+(old.includes(':')?old.slice(old.indexOf(':')):'');c.skills.forEach((sk,i)=>{const [tap,hold]=n[i+1];sk.short=tap;sk.holdName=hold;sk.name=hold?tap+' / '+hold:tap;});}
   const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 8, 30], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 12, 26], "bogdan": [6, 16, 25]};
   for (const c of CHARS) c.skills.forEach((sk,i)=>{sk.cd=balancedCD[c.id][i];});
-  const HOANG_MEDALS=[{name:'Kim pháo',color:'#c084fc',short:'Kim Pháo',cd:4.5,desc:'Tap: bắn đạn Kim. HOLD: tia xuyên Kim.'},{name:'Swordgun',color:'#facc55',short:'Phản Kiếm',cd:7,desc:'Đỡ đòn đầu tiên trong 0,6s; tự phản kích bằng kiếm năng lượng 100 ST nếu địch trong tầm 192 và không có vật cản. Không lướt, không HOLD.'},{name:'Spiriparall',color:'#c4b5fd',short:'Vọng Ảnh',cd:12,desc:'Tạo phân thân di chuyển ngẫu nhiên 7s, 25% HP; tự ngắm địch khi sao chép đòn đánh 40% ST sau 0,3s; tái kích hoạt để hoán vị một lần.'},{name:'Bullmerang',color:'#5eead4',short:'Bullmerang',cd:11,desc:'Cường hóa đòn đánh 5s; đạn quay về theo vị trí hiện tại, lượt đi 60%, lượt về 120% ST.'}];
+  const HOANG_MEDALS=[{name:'Kim pháo',color:'#c084fc',short:'Kim Pháo',cd:4.5,desc:'Tap: bắn đạn Kim. HOLD: tia xuyên Kim.'},{name:'Swordgun',color:'#facc55',short:'Phản Kiếm',cd:7,desc:'Giữ Q tối đa 0,6s để chặn và tích lũy sát thương. Thả Q hoặc hết thời gian: phản kích 75% ST đã đỡ, không giới hạn tối đa; địch trong tầm 192 và không có vật cản. Không tích ST nếu không trúng đòn.'},{name:'Spiriparall',color:'#c4b5fd',short:'Vọng Ảnh',cd:12,desc:'Tạo phân thân di chuyển ngẫu nhiên 7s, 25% HP; tự ngắm địch khi sao chép đòn đánh 40% ST sau 0,3s; tái kích hoạt để hoán vị một lần.'},{name:'Bullmerang',color:'#5eead4',short:'Bullmerang',cd:11,desc:'Cường hóa đòn đánh 5s; đạn quay về theo vị trí hiện tại, lượt đi 60%, lượt về 120% ST.'}];
   const hoangDef=CHARS.find(c=>c.id==='sang_hoang');
   Object.assign(hoangDef,{role:'Đấu sĩ / Xạ thủ',passiveName:'Vesper · Hệ thống Medal',desc:'Vesper: súng Kim mặc định. Giữ E, kéo chọn Medal rồi thả; đổi dạng vô hạn, hồi E 15s, làm mới Q. Swordgun: cận chiến. Spiriparall: ảo ảnh. Bullmerang: đạn hồi quy.'});
   Object.assign(hoangDef.skills[0],{name:'Kim Pháo / Kim Pháo Xuyên Thiên',short:'Kim Pháo',desc:HOANG_MEDALS[0].desc});
@@ -1379,7 +1379,7 @@
   function vesperSwitch(fx,u,m){
     if(!Number.isInteger(m)||m<1||m>3||m===(u.medal||0))return false;
     fx.zones=fx.zones.filter(z=>z.kind!=='vesperClone'||z.owner!==u);
-    u.medal=m;u.medalFlash=.25;u.sfxSeq=(u.sfxSeq||0)+1;u.sfxSlot=1;u.sfxHold=false;u.bullTimer=0;u.spiritRecast=false;u.parryTimer=0;u.cds[0]=0;
+    u.medal=m;u.medalFlash=.25;u.sfxSeq=(u.sfxSeq||0)+1;u.sfxSlot=1;u.sfxHold=false;u.bullTimer=0;u.spiritRecast=false;u.parryTimer=0;u.parryDamage=0;u.cds[0]=0;
     u.atkRange=m===1?192:480;u.atkCd=m===1?.4/.9:.4;u.atkDmg=m===1?67.5:50;
     vesperRing(fx,u,HOANG_MEDALS[m].color);return true;
   }
@@ -1402,7 +1402,7 @@
     if(k===1){if(fx!==gFx)vesperSwitch(fx,u,(m%3)+1);return true;}
     if(k!==0||m===0)return false;
     if(m===1){
-      u.parryTimer=.6;u.swing=0;u.recoil=0;vesperRing(fx,u,'#facc55',48);return true;
+      u.parryTimer=.6;u.parryDamage=0;u.swing=0;u.recoil=0;vesperRing(fx,u,'#facc55',48);return true;
     }
     if(m===2){
       const z=vesperClone(fx,u);
@@ -2244,7 +2244,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   document.getElementById("mLobby").onclick = document.getElementById("gLobbyBtn").onclick;
   document.getElementById("gResetBtn").onclick = () => {
     if (!p1) return;
-    p1.cds = [0, 0, 0]; p1.mp = p1.maxMp; p1.hp = p1.maxHp;p1.hoiQuangTimer=0;p1.parryTimer=0; toast("Đã Reset CD & Mana!", "#4ade80");
+    p1.cds = [0, 0, 0]; p1.mp = p1.maxMp; p1.hp = p1.maxHp;p1.hoiQuangTimer=0;p1.parryTimer=0;p1.parryDamage=0; toast("Đã Reset CD & Mana!", "#4ade80");
   };
   document.getElementById("gLowHpBtn").onclick = () => {
     if (!p1) return;
@@ -2284,38 +2284,31 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     const p=[dx*c+dy*s,-dx*s+dy*c],v=[(xx-x)*c+(yy-y)*s,-(xx-x)*s+(yy-y)*c],h=[w.w/2+r,w.h/2+r];
     let lo=0,hi=1;for(let j=0;j<2;j++){if(Math.abs(v[j])<1e-8){if(Math.abs(p[j])>h[j])return false;}else{let a=(-h[j]-p[j])/v[j],b=(h[j]-p[j])/v[j];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)return false;}}return true;
   }
-  function applyDmg(target, dmg, color = "#fff", isPhysical = false, direct = false) {
+  function applyDmg(target, dmg, color = "#fff", isPhysical = false, direct = false, reflected = false) {
     if (!target || target.hp <= 0) return;
     const attacker=target===p1?p2:p1;
     if(direct&&attacker&&gFx.walls.some(w=>w.owner!==attacker&&wallCross(w,attacker.x,attacker.y,target.x,target.y))){addFloat(gFx,target.x,target.y-35,"CHẶN!","#c39a64");return;}
-    if(attacker?.charId==='bogdan')dmg*=1+Math.min(.30,Math.floor(Math.max(0,1-attacker.hp/attacker.maxHp)*100/3+1e-8)/100);
+    if(!reflected&&attacker?.charId==='bogdan')dmg*=1+Math.min(.30,Math.floor(Math.max(0,1-attacker.hp/attacker.maxHp)*100/3+1e-8)/100);
     if(target.charId==='ngo_tu_thanh'&&isPhysical&&((target.smokeImmune||0)>0||!(target.smokeCd>0))){if(!(target.smokeImmune>0)){target.smokeImmune=.8;target.smokeCd=16;target.stealthTimer=Math.max(target.stealthTimer,.8);addFloat(gFx,target.x,target.y-40,'HÓA KHÓI','#d93870');}return;}
-    if(target.charId==='sang_hoang'&&target.medal===1){
-      if(dmg>0&&target.parryTimer>0&&attacker&&attacker!==target){
-        target.parryTimer=0;target.recoil=1;target.swing=1;
-        const a=Math.atan2(attacker.y-target.y,attacker.x-target.x);target.aim=a;
-        addFloat(gFx,target.x,target.y-40,'PHẢN KIẾM','#facc55');vesperRing(gFx,target,'#facc55',65);
-        addParticles(gFx,target.x,target.y,'#fff2a6',12,155,.3,3);
-        if(attacker.hp>0&&dist(target.x,target.y,attacker.x,attacker.y)<=192&&kazClear(gFx,target.x,target.y,attacker.x,attacker.y,target)){
-          gFx.slashes.push({x:target.x,y:target.y,r:164,angle:a,half:.62,life:.26,maxLife:.26,color:'#facc55',width:8});
-          applyDmg(attacker,100,'#facc55',false,false);
-        }
-        return;
-      }
-      dmg*=.85;
-    }
+    if(target.charId==='sang_hoang'&&target.medal===1)dmg*=.85;
     if(target.charId==='khien'&&attacker&&Math.cos(Math.atan2(attacker.y-target.y,attacker.x-target.x)-target.aim)>=.5)dmg*=.75;
-    if(attacker?.charId==='dryada_solari'&&!isPhysical)dmg*=1+.08*(target.pollen||0);
+    if(!reflected&&attacker?.charId==='dryada_solari'&&!isPhysical)dmg*=1+.08*(target.pollen||0);
     if (isPhysical && target.loiVucTimer > 0) {
       addFloat(gFx, target.x, target.y - 30, "MIỄN VẬT LÝ!", "#7ef9ff"); return;
     }
     if (target.reflectTimer > 0) {
       dmg *= 0.4; addFloat(gFx, target.x, target.y - 36, "PHẢN ĐẠN!", "#7dd3fc");
     }
+    if(target.charId==='sang_hoang'&&target.medal===1&&target.parryTimer>0&&dmg>0&&attacker){
+      const absorbed=dmg*(reflected?1:(attacker.dmgMul||1));
+      target.parryDamage=(target.parryDamage||0)+absorbed;
+      addFloat(gFx,target.x,target.y-40,'ĐỠ '+Math.round(absorbed),'#facc55');
+      addParticles(gFx,target.x,target.y,'#fff2a6',8,105,.24,3);return;
+    }
     if (target.shield > 0) {
       const ab = Math.min(target.shield, dmg); target.shield -= ab; dmg -= ab;
     }
-    { const atk = target === p1 ? p2 : p1; if (atk && atk.dmgMul) dmg *= atk.dmgMul; }
+    { const atk = target === p1 ? p2 : p1; if (!reflected && atk && atk.dmgMul) dmg *= atk.dmgMul; }
     target.hp = Math.max(0, target.hp - dmg);
     if(attacker?.charId==='dryada_solari'&&dmg>0){target.pollen=Math.min(5,(target.pollen||0)+1);target.pollenTime=8;}
     autoHoiQuang(target);
@@ -2343,7 +2336,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
 
   function tryAttack(user) {
     if(N.role&&mode==='DUEL'&&user===p1){netSend({t:'atk',aim:getSafeAimAngle(p1,p2)});return;}
-    if (!user || (mode !== "DUEL" && mode !== "PRACTICE") || user.atkCdLeft > 0 || user.stunTimer > 0) return;
+    if (!user || (mode !== "DUEL" && mode !== "PRACTICE") || user.atkCdLeft > 0 || user.stunTimer > 0 || user.parryTimer>0) return;
     const opp = user === p1 ? p2 : p1;
     user.aim = getSafeAimAngle(user, opp);
     user.atkCdLeft = user.atkCd / (user.charId==='kazane_arashi'?1+.04*(user.kazMarks||0):user.smokeBuffTimer > 0 ? (user.charId==='ngo_tu_thanh'?1.25:1.4) : 1);
@@ -2355,6 +2348,19 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     castSkillFx(gFx, user, opp, "atk", (t, d, c) => applyDmg(t, d, c, true, true), false);
   }
 
+  function finishParry(u){
+    if(!u||u.charId!=='sang_hoang'||u.medal!==1||!(u.parryTimer>0))return;
+    const amount=(u.parryDamage||0)*.75;u.parryTimer=0;u.parryDamage=0;
+    if(!amount||u.hp<=0||mode==='END')return;
+    const t=u===p1?p2:p1;if(!t||t.hp<=0)return;
+    const a=Math.atan2(t.y-u.y,t.x-u.x);u.aim=a;u.swing=1;u.recoil=1;
+    vesperRing(gFx,u,'#facc55',65);
+    gFx.slashes.push({x:u.x,y:u.y,r:164,angle:a,half:.62,life:.26,maxLife:.26,color:'#facc55',width:8});
+    if(dist(u.x,u.y,t.x,t.y)<=192&&kazClear(gFx,u.x,u.y,t.x,t.y,u)){
+      addFloat(gFx,u.x,u.y-40,'PHẢN '+Math.round(amount),'#facc55');applyDmg(t,amount,'#facc55',false,false,true);
+    }else addFloat(gFx,u.x,u.y-40,'NGOÀI TẦM','#facc55');
+  }
+  function tickParry(u,dt){if(u.parryTimer>0){if(u.parryTimer<=dt+1e-8)finishParry(u);else u.parryTimer-=dt;}}
   function autoHoiQuang(f) {
     if(f.charId!=='sang_hoang'||f.hp<=0||f.hp>=f.maxHp*.30||f.cds[2]>.05||f.hoiQuangTimer>0)return;
     f.cds[2]=30;castSkillFx(gFx,f,f===p1?p2:p1,2,()=>{},false);
@@ -2370,7 +2376,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     const isHoang=user.charId==='sang_hoang',m=user.medal||0;
     if(isHoang&&slot===1){
       if(user.isBot&&selectedMedal==null)selectedMedal=m%3+1;
-      if(!Number.isInteger(selectedMedal)||selectedMedal<1||selectedMedal>3||selectedMedal===m||user.cds[1]>.05||user.mp<sk.mp||user.stunTimer>0||user.kazInterrupt>0)return;
+      if(user.parryTimer>0||!Number.isInteger(selectedMedal)||selectedMedal<1||selectedMedal>3||selectedMedal===m||user.cds[1]>.05||user.mp<sk.mp||user.stunTimer>0||user.kazInterrupt>0)return;
       if(vesperSwitch(gFx,user,selectedMedal)){user.mp-=sk.mp;user.cds[1]=15;toast('MEDAL · '+HOANG_MEDALS[selectedMedal].name,HOANG_MEDALS[selectedMedal].color);}return;
     }
     const spiritRecast=isHoang&&slot===0&&m===2&&user.spiritRecast&&vesperClone(gFx,user);
@@ -2429,7 +2435,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if (charge.active || medalPicking || p1.kazInterrupt>0) return;
     if(p1.charId==='sang_hoang'&&slot===1){pickMedalStart(source,pid,sx,sy);return;}
     if(p1.charId==='sang_hoang'&&slot===2){tryCastSkill(p1,slot,false);return;}
-    if(p1.charId==='sang_hoang'&&slot===0&&(p1.spiritRecast||p1.medal===1)){tryCastSkill(p1,slot,false);return;}
+    if(p1.charId==='sang_hoang'&&slot===0&&p1.spiritRecast){tryCastSkill(p1,slot,false);return;}
+    if(p1.charId==='sang_hoang'&&slot===0&&p1.medal===1){
+      if(p1.cds[0]>.05||p1.mp<p1.skills[0].mp||p1.stunTimer>0||p1.parryTimer>0)return;
+      charge.active=true;charge.parry=true;charge.slot=0;charge.source=source;charge.pid=pid;charge.t=0;charge.tickAcc=0;charge.startedAt=performance.now();charge.aim=getSafeAimAngle(p1,p2);
+      getBtnBySlot(0).classList.add('charging');tryCastSkill(p1,0,false,charge.aim);return;
+    }
     const sk = p1.skills[slot]; if (!sk) return;
     if (p1.cds[slot] > 0.05 || (p1.mp < sk.mp && !(p1.charId==="zuika_yasumi"&&((slot===1&&p1.waterRecast>0)||(slot===2&&p1.flood>0)))) || p1.stunTimer > 0) {
       tryCastSkill(p1, slot, false); return;
@@ -2444,6 +2455,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
 
   function releaseCharge() {
     if (!charge.active) return;
+    if(charge.parry){cancelCharge();return;}
     const slot = charge.slot;
     const isHold = (["kazane_arashi","sang_hoang"].includes(p1?.charId)?Math.max(charge.t,(performance.now()-charge.startedAt)/1000):charge.t) >= HOLD_THRESHOLD;
     const aimToUse = charge.aim;
@@ -2453,6 +2465,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
 
   function cancelCharge() {
+    if(charge.parry){charge.parry=false;if(p1&&(mode==='DUEL'||mode==='PRACTICE')){if(N.role&&mode==='DUEL')netSend({t:'cast',slot:0,parryRelease:true});else finishParry(p1);}}
     if(medalPicking)finishMedal(false);
     if (charge.slot >= 0) {
       const btn = getBtnBySlot(charge.slot);
@@ -2619,7 +2632,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           charge.t = ["kazane_arashi","sang_hoang"].includes(p1?.charId)?Math.max(charge.t,(performance.now()-charge.startedAt)/1000):charge.t+dt;
           if (charge.source === "key" && mouse.active) { charge.aim = null; charge.aim = getSafeAimAngle(p1, p2); } // giữ phím chiêu vẫn ngắm theo chuột
           charge.tickAcc += dt;
-          const pct = clamp(charge.t / HOLD_THRESHOLD, 0, 1);
+          const pct = clamp(charge.t / (charge.parry?.6:HOLD_THRESHOLD), 0, 1);
           const ring = document.getElementById(`ring${charge.slot}`);
           if (ring) ring.style.strokeDashoffset = String(RING_CIRC * (1 - pct));
           const hbadge = document.getElementById(`hbadge${charge.slot}`);
@@ -2688,7 +2701,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           for (const f of [p1, p2]) {
             for(const key of ['smokeCd','smokeImmune','waterRecast','flood','pollenTime','pollenDrop','solariSlowTimer']){const was=f[key]||0;f[key]=Math.max(0,was-(key==='solariSlowTimer'?kazSlowDt(f,dt):dt));if(was>0&&f[key]===0){if(key==='waterRecast')f.cds[1]=f.skills[1].cd;if(key==='flood')f.cds[2]=f.skills[2].cd;if(key==='pollenTime')f.pollen=0;}}
             if(f.charId==='kazane_arashi'){f.kazMarkTime=Math.max(0,(f.kazMarkTime||0)-dt);if(!f.kazMarkTime)f.kazMarks=0;for(const key of ['kazHaste','kazGuard','kazLift','kazStormTimer'])f[key]=Math.max(0,(f[key]||0)-dt);}
-            if(f.charId==='sang_hoang'){f.bullTimer=Math.max(0,(f.bullTimer||0)-dt);f.parryTimer=Math.max(0,(f.parryTimer||0)-dt);f.medalFlash=Math.max(0,(f.medalFlash||0)-dt);}
+            if(f.charId==='sang_hoang'){f.bullTimer=Math.max(0,(f.bullTimer||0)-dt);tickParry(f,dt);f.medalFlash=Math.max(0,(f.medalFlash||0)-dt);}
             f.kazSlow=Math.max(0,(f.kazSlow||0)-kazSlowDt(f,dt));f.kazInterrupt=Math.max(0,(f.kazInterrupt||0)-dt);
             autoHoiQuang(f);
             if(f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
@@ -2824,8 +2837,8 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         safeDraw("obstacles",()=>{for(const o of obstacles)if(onScreen(o,o.w))drawBuilding(gCtx,o,isNight);});
 
         // Telegraph Tụ Lực (Hold) ngay trên sân đấu quanh nhân vật
-        if (charge.active && p1) {
-          const pct = clamp(charge.t / HOLD_THRESHOLD, 0, 1);
+        if (charge.active && p1 && !charge.parry) {
+          const pct = clamp(charge.t / (charge.parry?.6:HOLD_THRESHOLD), 0, 1);
           const col = pct >= 1 ? "#fef08a" : "#38bdf8";
           const aim = charge.aim != null ? charge.aim : p1.aim;
           gCtx.save();
@@ -2879,7 +2892,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         hudText("p2HpTxt", `${Math.ceil(p2.hp)} / ${p2.maxHp}`);
         hudText("p2MpTxt", `${Math.floor(p2.mp)} / ${p2.maxMp} MP`);
         hudText("hudClock", `${String(Math.floor(roundTime / 60)).padStart(2, "0")}:${String(Math.floor(roundTime % 60)).padStart(2, "0")}`);
-        if(p1.charId==='sang_hoang'){const m=p1.medal||0,v=HOANG_MEDALS[m];hudText('lbl0',p1.spiritRecast?'Hoán vị':v.short);hudText('mp0',p1.spiritRecast?0:p1.skills[0].mp);hudText('lbl1','Medal');hudText('lbl2',p1.hoiQuangTimer>0?'Hồi Quang':'Tự động');hudText('mp2',0);
+        if(p1.charId==='sang_hoang'){const m=p1.medal||0,v=HOANG_MEDALS[m];hudText('lbl0',p1.spiritRecast?'Hoán vị':p1.parryTimer>0?'Đỡ '+Math.round(p1.parryDamage||0):v.short);hudText('mp0',p1.spiritRecast?0:p1.skills[0].mp);hudText('lbl1','Medal');hudText('lbl2',p1.hoiQuangTimer>0?'Hồi Quang':'Tự động');hudText('mp2',0);
           const btn=getBtnBySlot(0);btn.dataset.desc=v.desc;btn.style.setProperty('--c',v.color);const icon=document.getElementById('icon0');if(icon.dataset.medal!==String(m)){icon.dataset.medal=String(m);icon.innerHTML=m===0?makeSvgIcon(p1.charId,0,v.color):'<span class="medal-art m'+m+'"></span>' ;}}
         if(p1.charId==='zuika_yasumi'){hudText('lbl1' ,p1.waterRecast>0?'Thủy Trảm':'Thủy Độ');hudText('lbl2',p1.flood>0?'Lướt '+Math.ceil(p1.flood)+'s':'Giới Thủy');hudText('mp1',p1.waterRecast>0?0:p1.skills[1].mp);hudText('mp2',p1.flood>0?0:p1.skills[2].mp);}
         for (let i = 0; i < 3; i++) {
@@ -2943,12 +2956,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
   function netBind(c,alreadyOpen=false){
     N.conn=c;
-    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:212});};
+    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:213});};
     c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});
     c.on('data',d=>{
       if(N.conn!==c||!d||typeof d!=='object')return;
       N.lastRx=performance.now();
-      if(d.t==='hello'){if(d.v!==212)netLost();return;}
+      if(d.t==='hello'){if(d.v!==213)netLost();return;}
       if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();return;}
       if(d.t==='start'&&Number.isSafeInteger(d.round)&&d.round===(N.round||0)+1&&N.ready&&d.char===N.otherReady&&(!N.started||mode==='END')){netStart(d.char,d.night,d.round);return;}
       if(!N.started||d.round!==N.round)return;

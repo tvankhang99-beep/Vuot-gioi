@@ -13,7 +13,7 @@ function start(a,b){selectedId=a;startMatch('DUEL',b);p2.isBot=false;inputs[0]={
 function command(i,d){if(mode!=='DUEL'||!p1||!p2||![0,1].includes(i))return;const u=i===0?p1:p2;
 if(d.t==='input')inputs[i]={x:clamp(safeNum(d.x),-1,1),y:clamp(safeNum(d.y),-1,1),aim:safeNum(d.aim,u.aim),hold:d.hold===true,atk:d.atk===true,at:performance.now()};
 else if(d.t==='atk'){inputs[i].aim=safeNum(d.aim,u.aim);tryAttack(u);}
-else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3)tryCastSkill(u,d.slot,d.hold===true,safeNum(d.aim,u.aim),d.medal);}
+else if(d.t==='cast'&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<3){if(d.slot===0&&d.parryRelease===true)finishParry(u);else tryCastSkill(u,d.slot,d.hold===true,safeNum(d.aim,u.aim),d.medal);}}
 function tick(dt){if(mode!=='DUEL')return;dt=clamp(dt,.001,.05);roundTime+=dt;gFx.hitstop=0;
 for(const [i,f] of [p1,p2].entries()){const r=inputs[i],fresh=performance.now()-(r.at||0)<500,x=fresh?safeNum(r.x):0,y=fresh?safeNum(r.y):0,l=Math.hypot(x,y);f.aim=safeNum(r.aim,f.aim);
 if(l>.05&&f.stunTimer<=0&&f.rootTimer<=0){const sp=f.speed*movementBoost(f)*(r.hold?.78:1)*slowScale(f)*waterSpeed(f);f.vx=x/l*sp;f.vy=y/l*sp;terrainMove(f,clamp(f.x+f.vx*dt,34,WORLD_W-34),clamp(f.y+f.vy*dt,34,WORLD_H-34));}else f.vx=f.vy=0;if(fresh&&r.atk)tryAttack(f);}
