@@ -18,6 +18,8 @@ function tick(dt){if(mode!=='DUEL')return;dt=clamp(dt,.001,.05);roundTime+=dt;gF
 for(const [i,f] of [p1,p2].entries()){const r=inputs[i],fresh=performance.now()-(r.at||0)<500,x=fresh?safeNum(r.x):0,y=fresh?safeNum(r.y):0,l=Math.hypot(x,y);f.aim=safeNum(r.aim,f.aim);
 if(l>.05&&f.stunTimer<=0&&f.rootTimer<=0){const sp=f.speed*movementBoost(f)*(r.hold?.78:1)*slowScale(f)*waterSpeed(f);f.vx=x/l*sp;f.vy=y/l*sp;terrainMove(f,clamp(f.x+f.vx*dt,34,WORLD_W-34),clamp(f.y+f.vy*dt,34,WORLD_H-34));}else f.vx=f.vy=0;if(fresh&&r.atk)tryAttack(f);}
 `+script.slice(b,c+'          updateFx(gFx, dt);'.length)+`
+// Browser ticks parry after all FX damage; this extracted server loop must do the same.
+for(const f of [p1,p2])if(f.charId==='sang_hoang')tickParry(f,dt);
 if(p1.hp<=0||p2.hp<=0)mode='END';}
 function snapshot(){const fx={...gFx,iceQueue:[],particles:gFx.particles.slice(-12)};const clean=JSON.parse(JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));const art=(castArt.get(gFx)||[]).filter(v=>performance.now()-v.start<(v.slot===2?950:650)).map(v=>({...v,start:performance.now()-v.start}));function compact(p){const def=CHARS.find(c=>c.id===p.charId)||{};return Object.fromEntries(Object.entries(p).filter(([k,v])=>k==='charId'||v!==def[k]));}return {t:'state',a:compact(p1),b:compact(p2),fx:clean,art,obstacles,roundTime,ended:mode==='END'};}
 return {ids:CHARS.map(c=>c.id),start,command,tick,snapshot};})();`;
