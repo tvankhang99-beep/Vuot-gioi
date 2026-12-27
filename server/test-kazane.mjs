@@ -52,3 +52,14 @@ e=env();e.approach(305);before=e.snap();e.cast(0,0,true);e.step(.48);after=e.sna
 e=env();e.approach(280);before=e.snap();e.cast(0,2,true);e.step(.12);after=e.snap();near(hp(before.b),hp(after.b));assert.equal(after.fx.zones.find(z=>z.kind==='kazStorm').r,145);e.input(0,1,0);e.step(.48);after=e.snap();near(after.a.vx,300);let storm=after.fx.zones.find(z=>z.kind==='kazStorm');near(storm.x,after.a.x);near(storm.y,after.a.y);assert(after.b.kazSlow>0);e.input(0,0,0);e.step(3);after=e.snap();assert(hp(before.b)>hp(after.b));assert(hp(before.b)-hp(after.b)<=100);assert.equal(after.a.kazStormTimer,0);assert(!after.fx.zones.some(z=>z.kind==='kazStorm'));e.input(0,-1,0,Math.PI);e.step();near(e.snap().a.vx,-250);console.log('R HOLD follows caster; radius, damage, slow, boost expiration PASS');
 // Root prevents movement even in wind form.
 e=env(K,'dryada_solari');e.approach(180);e.cast(0,2,true);e.cast(1,1,false,Math.PI);e.step(.3);after=e.snap();assert(after.a.rootTimer>0);let rootX=after.a.x;e.input(0,1,0);e.step(.1);near(e.snap().a.x,rootX);console.log('R HOLD does not bypass root PASS');
+// V20.2: airborne R HOLD traverses cabins, then lands outside solid terrain.
+const insideCabin=(f,o)=>Math.abs(f.x-o.x)<o.w/2+20&&Math.abs(f.y-o.y)<o.h/2+20;
+e=env();let cabin=e.snap().obstacles.find(o=>o.id==='c3');
+for(let i=0;i<5;i++){e.input(0,0,1,Math.PI/2);e.step(.4);}
+assert(!insideCabin(e.snap().a,cabin));assert(e.snap().a.y<cabin.y);
+e.cast(0,2,true,Math.PI/2);e.input(0,0,1,Math.PI/2);e.step(.12);after=e.snap();assert(insideCabin(after.a,cabin));assert(after.a.z>0);assert.equal(after.a.zTarget,42);
+e.input(0,0,1,Math.PI/2);e.step(.4);after=e.snap();assert(after.a.y>cabin.y+50);assert(after.a.z>35);console.log('R HOLD airborne passes through cabin; ground movement blocked PASS');
+e=env();cabin=e.snap().obstacles.find(o=>o.id==='c3');e.cast(0,2,true,Math.PI/2);
+e.input(0,0,1,Math.PI/2);e.step(.4);e.input(0,0,1,Math.PI/2);e.step(.33);e.input(0,0,0);e.step(.25);after=e.snap();assert(insideCabin(after.a,cabin));assert(after.a.z>35);
+e.step(3.5);after=e.snap();assert(!insideCabin(after.a,cabin));assert.equal(after.a.kazStormTimer,0);assert.equal(after.a.zTarget,0);assert(after.a.z<.1);console.log('R HOLD lands safely outside cabin; height returns to zero PASS');
+e=env(K,'bogdan');e.approach(116);e.cast(0,2,true);e.step(.3);before=e.snap();assert(before.a.z>30);e.attack(1,Math.PI);after=e.snap();assert(hp(after.a)<hp(before.a));console.log('Flying Kazane remains vulnerable to attacks PASS');

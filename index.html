@@ -728,7 +728,7 @@
     skills:[
       {key:"Q",name:"Phong Ảnh Trảm / Hồi Phong Cưa",short:"Phong Ảnh Trảm",holdName:"Hồi Phong Cưa",mp:15,cd:5.5,desc:"Tap: lướt tối đa 110 rồi chém hẹp tầm 105, 72 ST. HOLD: ném cưa xa 360 rồi quay về vị trí hiện tại; mỗi lượt 60 ST, tối đa 120 ST và 1 ấn. Có thể đổi đường về bằng di chuyển."},
       {key:"E",name:"Cánh Lưu / Bão Tĩnh",short:"Cánh Lưu",holdName:"Bão Tĩnh",mp:20,cd:7,holdCd:10,desc:"Tap: lướt 205, +18% chạy 1.2s, hồi 7s. HOLD: lướt 245, hồi 10s, vòng khí 1.8s thổi lệch đạn đánh thường, xua khói và giảm 50% ST vùng lửa; kết thúc đẩy nhẹ địch, 65 ST, chậm 1.2s. Không xuyên cabin."},
-      {key:"R",name:"Thanh Âm Vỡ / Thiên Vũ Phong Vực",short:"Thanh Âm Vỡ",holdName:"Thiên Vũ Phong Vực",mp:35,cd:24,desc:"Tap: lao 260 theo hướng ngắm, nổ bán kính 160, 118 ST, ngắt tụ lực 0.4s, đủ 5 ấn nếu trúng. HOLD: tiêu hết ấn, bão bám theo Kazane 3.5s (bán kính 145), +20% tốc chạy, chậm địch 25%, tối đa 100–140 ST. Vẫn chịu sát thương, choáng và trói."}
+      {key:"R",name:"Thanh Âm Vỡ / Thiên Vũ Phong Vực",short:"Thanh Âm Vỡ",holdName:"Thiên Vũ Phong Vực",mp:35,cd:24,desc:"Tap: lao 260 theo hướng ngắm, nổ bán kính 160, 118 ST, ngắt tụ lực 0.4s, đủ 5 ấn nếu trúng. HOLD: tiêu hết ấn, cất cánh 3.5s, bay qua cabin cùng bão (bán kính 145), +20% tốc chạy, chậm địch 25%, tối đa 100–140 ST. Vẫn chịu sát thương, choáng và trói; tự hạ cánh an toàn."}
     ]
   });
   const STREAM = { y: 345, h: 118 };
@@ -1114,7 +1114,17 @@
     ctx.save();
     ctx.rotate(aim);
 
-    tdLegs(ctx, id, walk, "#080c18");
+    if(id==="kazane_arashi"&&z>6){
+      ctx.save();const lift=clamp(z/42,0,1),spread=(.78+.15*Math.sin(tSec*10))*lift;
+      ctx.globalAlpha=.88*lift;
+      for(const side of [-1,1]){ctx.save();ctx.scale(1,side*spread);ctx.translate(-5,10);
+        const feather=ctx.createLinearGradient(0,0,-23,39);feather.addColorStop(0,"#e9f9ff");feather.addColorStop(.6,"#bdceff");feather.addColorStop(1,"#7796e2");
+        ctx.fillStyle=feather;ctx.strokeStyle="#798fcf";ctx.lineWidth=1;
+        for(let i=0;i<4;i++){const dx=-4-i*5,dy=42-i*5;ctx.beginPath();ctx.moveTo(8,-3);ctx.quadraticCurveTo(7,dy*.45,dx-3,dy);ctx.quadraticCurveTo(dx-12,dy+2,dx-8,dy-8);ctx.quadraticCurveTo(-17,dy*.35,-10,1);ctx.closePath();ctx.fill();ctx.stroke();}
+        ctx.strokeStyle="#e9faff";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(5,0);ctx.quadraticCurveTo(1,20,-12,37);ctx.stroke();ctx.restore();
+      }ctx.restore();
+    }
+    tdLegs(ctx, id, id==="kazane_arashi"&&z>6?walk*(1-clamp(z/42,0,1)):walk, "#080c18");
     ctx.translate(-recoil*1.6,0);ctx.rotate(swing*.045);
     tdBody(ctx, id, { tSec, mv, flash, recoil, swing, ent, outline: "#080c18" });
     if(id==="khien")v15Detail(ctx,id,{swing});
@@ -2012,7 +2022,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   let gFx = createFx();
   let obstacles = makeObstacles();
   function terrainWater(f){return inStream(f.x,f.y)||gFx.zones.some(z=>z.kind==='wet'&&dist(z.x,z.y,f.x,f.y)<z.r)||p1.flood>0||p2.flood>0;}
-  function flying(f){return f.charId==='ly_chan'&&f.loiVucTimer>0;}
+  function flying(f){return (f.charId==='ly_chan'&&f.loiVucTimer>0)||(f.charId==='kazane_arashi'&&f.kazStormTimer>0);}
   function phaseHouse(f){return flying(f)||(f.charId==='ngo_tu_thanh'&&(f.followSmoke>0||f.houseSmoke>0));}
   function movementBoost(f,includeStealth=true){
     const stealth=includeStealth&&f.stealthTimer>0,smoke=f.smokeBuffTimer>0;
@@ -2418,7 +2428,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         pvEnt.loiVucTimer = Math.max(0, pvEnt.loiVucTimer - dt);
         pvEnt.stealthTimer = Math.max(0, pvEnt.stealthTimer - dt);
         pvEnt.reflectTimer = Math.max(0, pvEnt.reflectTimer - dt);
-        pvEnt.zTarget = pvEnt.loiVucTimer > 0 ? 20 : 0;
+        pvEnt.zTarget = pvEnt.kazStormTimer>0?42:pvEnt.kazLift>0?20:pvEnt.loiVucTimer > 0 ? 20 : 0;
         pvEnt.z += (pvEnt.zTarget - pvEnt.z) * Math.min(1, dt * 8);
         pvDummy.flashTimer = Math.max(0, pvDummy.flashTimer - dt);
         for (let i = pvFx.proj.length - 1; i >= 0; i--) {
@@ -2542,7 +2552,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             f.hoiQuangCd = Math.max(0, f.hoiQuangCd - dt);
             f.smokeBuffTimer = Math.max(0, f.smokeBuffTimer - dt);
             f.blindTimer = Math.max(0, f.blindTimer - dt);
-            f.zTarget = f.loiVucTimer > 0 ? 22 : f.kazLift>0?20:0;
+            f.zTarget = f.kazStormTimer>0?42:f.loiVucTimer > 0 ? 22 : f.kazLift>0?20:0;
             f.z += (f.zTarget - f.z) * Math.min(1, dt * 8);
             f.inWater = inStream(f.x,f.y)||gFx.zones.some(z=>z.kind==='wet'&&dist(z.x,z.y,f.x,f.y)<z.r)||p1.flood>0||p2.flood>0;
             f.mp = Math.min(f.maxMp, f.mp + f.mpRegen * 0.5 * dt * (mode === "PRACTICE" ? 2.5 : 1) * (f.charId === "zuika_yasumi" && f.inWater ? 1.5 : 1));
@@ -2764,12 +2774,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   }
   function netBind(c,alreadyOpen=false){
     N.conn=c;
-    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:201});};
+    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:202});};
     c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});
     c.on('data',d=>{
       if(N.conn!==c||!d||typeof d!=='object')return;
       N.lastRx=performance.now();
-      if(d.t==='hello'){if(d.v!==201)netLost();return;}
+      if(d.t==='hello'){if(d.v!==202)netLost();return;}
       if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();return;}
       if(d.t==='start'&&Number.isSafeInteger(d.round)&&d.round===(N.round||0)+1&&N.ready&&d.char===N.otherReady&&(!N.started||mode==='END')){netStart(d.char,d.night,d.round);return;}
       if(!N.started||d.round!==N.round)return;
