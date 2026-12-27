@@ -1,6 +1,6 @@
 # Vuot-gioi
 
-Game và máy chủ online V22.1 chạy cùng một Node.js web service trên Render Singapore. Cần Node 24 (hoặc từ 22.19).
+Game và máy chủ online V22.2 chạy cùng một Node.js web service trên Render Singapore. Cần Node 24 (hoặc từ 22.19).
 
 - Chạy thử: `npm ci --prefix server` rồi `node server/index.mjs`, mở `http://localhost:10000`.
 - Render: build `npm install --prefix server`, start `node server/index.mjs`, health check `/healthz`. Máy chủ lắng nghe `PORT` của Render.
@@ -47,3 +47,9 @@ Kết quả 10 seed (301–310), 2700 trận mỗi phiên bản, cùng thuật t
 | nicolas_bioscian | 48.15% | 51.67% |
 
 Chi tiết: [điểm theo seed](reports/v22.1-scores.csv), [5400 trận](reports/v22.1-duels.csv). HP margin mỗi trận được làm tròn 2 chữ số; dùng bảng điểm để tính tỷ lệ thắng. Mô phỏng không dự báo chính xác PvP.
+
+
+## V22.2 — Ngoại hình pixel
+- Đầu và tóc riêng biệt cho cả 10 tướng (8 hướng × 30 khung / tướng). Đầu, hàm, mắt, mái, lọn tóc và phụ kiện được vẽ trong cùng z-buffer; giữ nguyên rig, thân, trang phục, vũ khí, hoạt ảnh và gameplay V22.1.
+- Lý Chấn: tóc đen chải lệch; Sang Hoàng: mái tím bất đối xứng; Cao Viêm: mái đỏ vuốt nhọn; Khiên: đầu vuông tóc ngắn; Solari: tóc cam bím và hoa; Zuika: tóc bạc, đuôi xanh; Ngô Tử Thanh: mái đen xéo với vệt bạc; Bogdan: mặt rộng, mũ len, râu; Kazane: tóc bob xanh tím, mũ và halo; Nicolas: tóc xám xanh gọn, kính đồng trên trán.
+- Tạo lại sprite 10 tướng bằng `node tools/build-hero-sheets.mjs` (không cần tải thư viện ngoài). Rig PixelFX (MIT) và rig Nicolas V22.1 giữ nguyên. URL sprite có cache key riêng để tải hình mới. Giao thức mạng 221 giữ nguyên vì chỉ thay ngoại hình.

@@ -832,7 +832,7 @@
   const TILT=.78, PV_ZOOM=1.5, ATLAS=window.PixelFXAtlas||{}, sheets={}, nightSheets={};
   function sheet(k){
     if(!ATLAS[k])return null;
-    let i=sheets[k];if(!i){i=sheets[k]=new Image();i.src='assets/pixelfx/'+k+'.png'+(k==='ground'?'?arena=2100':'');}
+    let i=sheets[k];if(!i){i=sheets[k]=new Image();i.src='assets/pixelfx/'+k+'.png'+(k==='ground'?'?arena=2100':k.startsWith('hero-')?'?model=222':'');}
     return i.complete&&i.naturalWidth?i:null;
   }
   function sceneSheet(k){ // nền và vật thể: bản tối dựng một lần cho ban đêm

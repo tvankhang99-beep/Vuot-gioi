@@ -1,6 +1,6 @@
 {
   "name": "vuot-gioi-online",
-  "version": "22.1.0",
+  "version": "22.2.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.19.0" },

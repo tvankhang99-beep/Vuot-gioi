@@ -117,26 +117,178 @@ export function drawHero(skeleton, id, anim, frame, dir, out, ox, oy, stride) {
   }
   if (h.collar) rod(at(neck, -1.4, -2.6, -0.5), at(neck, -1.4, 2.6, -0.5), 1.9, 1.9, h.collar);
   if (h.fur) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; pid = 900; ball(at(neck, Math.cos(a) * 3.8 - 0.4, Math.sin(a) * 5, -1.2 + (k % 2) * 0.6), 2.3, h.fur); }
-  // Đầu to, tóc, mắt
-  const hd = at(J.neck, 0.6 + (P.lean ?? 0) * 0.12, 0, 5.6 * big), R = 5.4;
-  pid = 1000; ball(hd, R, h.skin); ball(at(hd, 1.6, 0, -0.6), 4.9, h.skin);
-  const tuft = (f, r, u, s, m = h.hair) => { pid = 1001; ball(at(hd, f, r, u), s, m); };
-  for (let k = 0; k < 8; k++) { const a = 1.35 + (k / 7) * (Math.PI * 2 - 2.7); tuft(Math.cos(a) * 2 - 1.2, Math.sin(a) * 2.3, 0.6, 4.2); }
-  tuft(-1.2, 0, 2.6, h.shortHair?4.5:4.9); tuft(2, -2.6, 4.2, 2); tuft(2.7, 0.4, 4.8, 1.7); tuft(1.8, 3, 3.9, 1.8); tuft(-1, -1.4, 6.4, 2); tuft(-2.8, 1.8, 5.6, 2.2);
-  for (const s of [-1, 1]) tuft(1.4, s * 4.6, 0.4, 1.5);
-  if (!h.hat && !h.beanie && !h.shortHair) for (const [f, r, u] of [[-5.5, -3.5, 3], [-6, 1, 1.5], [-4, 4.5, 4.5], [-2, -5.5, 5.5], [1.5, 3.4, 8], [-1.5, -0.5, 9]]) { const n = [f * 0.45, r * 0.45, u * 0.45]; for (let k = 0; k <= 5; k++) tuft(n[0] + (f - n[0]) * k / 5, n[1] + (r - n[1]) * k / 5, n[2] + (u - n[2]) * k / 5, 2.6 - k * 0.4); }
-  if(h.goggles){
-    rod(at(hd,-1.8,-4.4,4.8),at(hd,-1.8,4.4,4.8),.75,.75,"#6c5141");
-    for(const side of [-1,1]){pid=1006;ball(at(hd,1.45,side*2.65,5.1),2.05,"#d4a65d");pid=1007;ball(at(hd,2.25,side*2.65,5.35),1.42,"#a83e68");pid=1008;ball(at(hd,3,side*2.8,5.8),.5,"#f0b5ca",pid,1);}
+  // Đầu, khuôn mặt và tóc riêng cho từng tướng. Tất cả hình khối vẫn đi qua
+  // cùng z-buffer, cùng rig, 8 hướng; không ảnh dán 2D hay thay đổi hitbox.
+  const hd = at(J.neck, 0.6 + (P.lean ?? 0) * 0.12, 0, 5.6 * big);
+  const profiles = {
+    // [chiều sâu đầu, nửa bề ngang, chiều cao, nửa hàm, độ rộng mắt, độ nhấc mắt]
+    ly_chan:          [5.0,4.7,5.5,3.6,2.05,0.10],
+    sang_hoang:       [5.1,4.5,5.8,3.25,2.0,0.20],
+    cao_viem:         [5.0,4.8,5.35,3.8,2.15,0.0],
+    khien:            [5.0,5.25,5.1,4.55,2.45,-0.05],
+    dryada_solari:    [4.75,4.55,5.15,3.0,2.15,0.10],
+    zuika_yasumi:     [4.7,4.4,5.35,2.95,2.05,0.20],
+    ngo_tu_thanh:     [5.0,4.3,5.7,3.15,1.9,0.05],
+    bogdan:           [5.3,5.55,5.4,4.75,2.5,-0.1],
+    kazane_arashi:    [4.65,4.6,5.1,3.2,2.25,0.15],
+    nicolas_bioscian: [4.8,4.35,5.65,3.15,1.95,0.05],
+  };
+  const [depth,width,height,jaw,eyes,eyeY] = profiles[id];
+  // Ray/ellipsoid intersection in projected 3D. Axis transforms also account
+  // for the existing KO fall so facial proportions survive every animation.
+  const oval = (f,r,u,df,dr,du,m,group=1000,glow=0) => {
+    const origin=at(hd,f,r,u),q=proj(laid(origin));
+    const axes=[fwd,right,up].map(v=>{
+      if(!fall)return proj(v);
+      const f=dot(v,fwd),y=-v[1],r=dot(v,right);
+      return proj(add(add(mul(fwd,f*Math.cos(fa)-y*Math.sin(fa)),mul(right,r)),[0,-(y*Math.cos(fa)+f*Math.sin(fa)),0]));
+    });
+    const inverse=[1/(df*df),1/(dr*dr),1/(du*du)];
+    const A=(a,b)=>axes.reduce((sum,v,k)=>sum+v[a]*v[b]*inverse[k],0);
+    const a00=A(0,0),a01=A(0,1),a02=A(0,2),a11=A(1,1),a12=A(1,2),a22=A(2,2),rad=Math.max(df,dr,du);
+    for(let y=Math.floor(q[1]-rad);y<=Math.ceil(q[1]+rad);y++) for(let x=Math.floor(q[0]-rad);x<=Math.ceil(q[0]+rad);x++){
+      const dx=x-q[0],dy=y-q[1],b=2*(a02*dx+a12*dy),c=a00*dx*dx+2*a01*dx*dy+a11*dy*dy-1,disc=b*b-4*a22*c;
+      if(disc<0)continue;
+      const dz=(-b+Math.sqrt(disc))/(2*a22),normal=unit([a00*dx+a01*dy+a02*dz,a01*dx+a11*dy+a12*dz,a02*dx+a12*dy+a22*dz]);
+      plot(x,y,q[2]+dz,dot(normal,LIGHT),mat(m),group,glow);
+    }
+  };
+  oval(-0.15,0,0.35,depth,width,height,h.skin);
+  oval(0.9,0,-1.8,depth-0.65,jaw,height*0.66,h.skin);
+  for(const side of [-1,1])oval(0.1,side*(width-0.15),-0.65,1.0,0.72,1.4,h.skin,1000);
+  oval(depth-0.05,0,-1.0,0.65,0.65,0.95,h.skin,1000);
+  const mass=(f,r,u,df,dr,du,m=h.hair)=>oval(f,r,u,df,dr,du,m,1001);
+  // Tapered hair locks; each has a different direction, volume and end.
+  const lock=(a,b,ra,rb,m=h.hair,bend=null)=>{
+    const p0=at(hd,...a),p1=at(hd,...b),mid=bend?at(hd,...bend):mul(add(p0,p1),.5);
+    const n=Math.max(5,Math.ceil(len(sub(p1,p0))*2));
+    for(let k=0;k<=n;k++){const v=k/n,p=add(add(mul(p0,(1-v)**2),mul(mid,2*v*(1-v))),mul(p1,v*v));ball(p,ra+(rb-ra)*v,m,1001);}
+  };
+  // Distinct silhouettes: no shared spiky-hair template.
+  switch(id){
+    case 'ly_chan': // mềm, mái chải lệch, gáy gọn
+      mass(-1.5,0,2.25,4.9,4.8,4.3);
+      mass(1.2,0,4.05,3.6,4.4,2.45,'#353642');
+      mass(-2.5,0,-.2,3.2,4.4,3.95);
+      lock([-1.6,-2.8,4.8],[5.0,1.8,1.1],2.35,.55,'#393b47',[2,-1.9,4.9]);
+      lock([-1.5,-.6,5.2],[4.2,4.1,2.0],1.7,.4,h.hair,[2.3,1.5,4.9]);
+      lock([-2.5,3.2,3.6],[-2.5,4.5,-1.8],1.6,.65);
+      lock([-1.6,-3.3,3.5],[1.2,-4.6,-.8],1.6,.5);
+      lock([-2.7,-.5,4.9],[-4.4,-2.8,5.4],1.6,.45,'#454752');
+      lock([-.7,-2.5,5.0],[2.1,-1.8,6.45],1.55,.45,'#53505a');
+      break;
+    case 'sang_hoang': // tím, mái xéo dài, hai lọn bật hướng đối nghịch
+      mass(-1.9,0,2.6,4.7,4.65,4.4);
+      mass(1.25,-.15,4.2,3.65,4.45,2.6,'#513783');
+      mass(-2.9,0,-.35,3.35,4.35,3.7);
+      lock([-1.1,1.4,5.5],[5.6,-2.8,.05],2.25,.45,'#513783',[2.3,.2,5.4]);
+      lock([-1.4,-.6,5.8],[3.8,-4.4,3.0],1.9,.35,'#71519c',[1,-3.0,5.9]);
+      lock([-2.5,2.4,5.1],[-4.7,5.7,5.6],1.8,.25);
+      lock([-1.8,1.3,6.3],[.1,3.0,8.1],1.5,.3,'#5b438f');
+      lock([-3.0,-2.4,3.3],[-6.1,-3.9,1.1],1.8,.30);
+      lock([.4,3.65,3.0],[1.9,4.6,-1.7],1.55,.5);
+      lock([.1,-2.45,5.6],[3.9,-4.8,5.0],1.8,.35,'#65478d');
+      break;
+    case 'cao_viem': // đỏ lửa, các ngọn mái hướng ra sau/chéo lên
+      mass(-1.6,0,2.5,4.9,4.8,4.1);
+      mass(1.15,0,3.8,3.6,4.45,2.35,'#c83236');
+      mass(-2.8,0,-.2,3.6,4.6,3.8);
+      for(const [a,b,s,m] of [
+        [[-1,-2.4,4.4],[-5.6,-4.4,7.9],2.1,'#d74642'],
+        [[.2,-.9,4.9],[-3.0,-.8,9.1],2.0,'#e24a40'],
+        [[1,1.3,4.7],[-1.0,3.6,8.6],1.9,'#dd3a34'],
+        [[-1.5,2.9,3.8],[-5.5,5.3,4.6],1.8,h.hair],
+        [[1.2,-2.7,4.2],[4.8,-3.6,1.6],1.7,h.hair],
+        [[2.5,1.8,3.7],[4.9,3.7,2.3],1.5,'#b42a38'],
+        [[-3.1,-1.9,1.7],[-6.15,-3.2,-.6],1.8,'#9c2834'],
+      ])lock(a,b,s,.25,m);
+      break;
+    case 'khien': // vuông, tóc ngắn quân sự, phần trán và tai rõ hơn
+      mass(-1.0,0,2.5,4.75,5.1,3.25);
+      mass(-2.7,0,-.1,3.15,4.65,3.1);
+      for(const r of [-3.2,-1.0,1.25,3.2])lock([-2.6,r,3.9],[3.2,r+.45,4.05],1.75,.85,r<0?'#334561':h.hair);
+      lock([-.75,-4.1,2.8],[.5,-4.9,.25],1.2,.55);
+      lock([-.75,4.1,2.8],[.5,4.9,.25],1.2,.55);
+      break;
+    case 'dryada_solari': // cam đồng, tóc tầng dài tách thành hai bím và bông hoa
+      mass(-1.9,0,2.5,4.7,4.6,4.4);
+      mass(1.05,0,3.9,3.45,4.2,2.5,'#e95b25');
+      mass(-3.0,0,-.9,3.55,4.35,4.3);
+      lock([-.5,-1.7,5.7],[4.65,-3.6,.8],2.05,.45,'#f27a31',[2.6,-2.4,4.8]);
+      lock([-.4,1.1,5.5],[4.6,3.7,1.2],2.05,.4,'#ec6326',[2.8,2.1,4.6]);
+      for(const s of [-1,1]){
+        lock([-1.8,s*3.4,3.6],[-4.2-speed*2,s*5.4,-4.8],2.4,.7,'#c64b20',[-2,s*5.0,-1]);
+        for(let k=0;k<5;k++){pid=1001;ball(at(hd,-.6-speed*k*.85,s*(4.25+k*.40),-1.7-k*1.95),1.65-k*.16,k===4?h.flower:k%2?'#d24b1e':h.hair,pid);}
+      }
+      pid=1004;ball(at(hd,1.3,-3.7,3.9),1.85,'#ff7a3a',pid);ball(at(hd,2,-4.0,4.3),.85,h.flower,pid,1);
+      break;
+    case 'zuika_yasumi': // bạc xanh, mái rủ nhẹ; các đuôi tóc thuôn xanh nước
+      mass(-1.8,0,2.2,4.75,4.5,4.05);
+      mass(1.2,0,3.9,3.4,4.05,2.4,'#e6eefb');
+      mass(-3.3,0,-.5,3.2,4.3,4.6);
+      lock([-.75,-1.3,5.1],[4.5,-3.8,-.4],2.15,.35,'#f2f4ff',[2.7,-2.3,4.6]);
+      lock([-.8,.6,5.25],[4.6,3.4,1.3],2,.35,'#dee8fb',[2.5,2.0,4.5]);
+      lock([-2.1,0,4.9],[-3.6,-.2,7.7],1.25,.18,'#f5f7ff');
+      for(const s of [-1,1]){
+        const tail=[-4.8-speed*2,s*4.1,-7.9+Math.sin(t+s)*.55];
+        lock([-2.0,s*3.1,2.0],tail,2.4,.45,'#e5edff',[-4.1,s*4.3,-2.9]);
+        lock([-3.4-speed,s*3.9,-3.2],tail,1.52,.42,'#a4c8ed');
+        lock([.7,s*3.8,2.6],[1.1-speed,s*4.2,-3.9],1.65,.35,'#d2e4f8');
+      }
+      lock([-3,0,.5],[-6-speed*2,0,-7.0],2.4,.5,'#c1d9f4');
+      break;
+    case 'ngo_tu_thanh': // đen dài bên gáy, mái bất đối xứng có vệt bạc
+      mass(-1.9,0,2.55,4.7,4.45,4.5);
+      mass(1.15,0,4.2,3.55,4.05,2.6,'#30303e');
+      mass(-3,0,-.4,3.4,4.1,4.5);
+      lock([-1.35,-1.8,5.5],[5.45,2.55,-1.1],2.45,.45,'#3b3b49',[2.1,-.6,4.7]);
+      lock([-1.6,-2.55,5.25],[4.4,-3.4,1.5],1.8,.3,'#30303e',[2.4,-2.5,3.9]);
+      lock([.1,-1.3,6.45],[5.25,1.75,2.1],1.3,.4,h.streak,[3.7,-.25,5.75]);
+      lock([-2.45,1.3,5.9],[.5,2.8,7.4],1.35,.25,'#51515f');
+      lock([-3.7,1.7,4.0],[-6.5,3.6,3.4],1.75,.25);
+      lock([-2.5,-3.1,2.3],[-4.4,-4.65,-3.3],1.85,.35);
+      break;
+    case 'bogdan': // trưởng thành, hàm rộng, râu và mũ len có gân
+      mass(-2.0,0,.9,4.55,5.05,4.4);
+      oval(-.9,0,3.55,5.4,5.9,4.1,h.beanie,1002);
+      for(let k=0;k<16;k++){const a=2*Math.PI*k/16;pid=1003;ball(at(hd,Math.cos(a)*5.05-.5,Math.sin(a)*5.35,2.2),1.00,k%2?'#4f5460':'#373947',pid);}
+      for(const s of [-1,1]){
+        lock([2.1,s*3.9,-.7],[3.35,s*2.9,-3.6],1.2,.75,h.beard);
+        oval(2.45,s*2.5,-2.6,2.6,2.15,2.0,h.beard,1004);
+      }
+      oval(3.25,0,-3.65,2.5,3.6,1.95,'#684b40',1004);
+      oval(4.9,0,-2.0,1.0,2.4,.65,'#725145',1004);
+      break;
+    case 'kazane_arashi': // xanh tím, tóc bob cong bên tai, giữ mũ và vòng sáng
+      mass(-2,0,1.8,4.7,4.6,4);
+      mass(-3,0,-.1,3.3,4.55,4.45);
+      for(const s of [-1,1]){
+        lock([-1.4,s*3.0,2.4],[-4.4-speed,s*5.0,-4.9],2.35,.45,'#bfcdf9',[-2.0,s*5.5,-.5]);
+        lock([.4,s*3,2.7],[2.1,s*4.3,-2.9],1.65,.35,'#dfe8ff');
+      }
+      lock([.1,-.5,4.6],[4.5,-2.5,1.3],1.65,.35,'#c6d6ff');
+      lock([-1.1,1.5,4.1],[4.6,2.8,2.0],1.55,.4,'#aab9ee');
+      oval(-.65,0,4.35,5.35,5.3,2.55,h.hat,1002);
+      for(let k=0;k<14;k++){const a=k/14*Math.PI*2;pid=1003;ball(at(hd,Math.cos(a)*5.1-.5,Math.sin(a)*5.1,3.45),.8,'#748edc',pid);}
+      for(const s of [-1,1])rod(at(hd,-.3,s*4.65,3.8),at(hd,-3.1,s*6.65,6.0),1.40,.6,'#f4f6ff');
+      for(let k=0;k<28;k++){const a=k/28*Math.PI*2;pid=1005;ball(at(hd,Math.cos(a)*4.2-1,Math.sin(a)*4.2,11),.7,h.halo,pid,1);}
+      break;
+    case 'nicolas_bioscian': // gọn, xám xanh, rẽ ngôi; kính nghiên cứu đồng trên trán
+      mass(-1.65,0,2.25,4.65,4.4,3.55);
+      mass(.55,0,4.2,3.8,4.15,2.5,'#a9b7a5');
+      lock([-2.5,-.8,5.15],[.0,-1.6,6.85],1.7,.7,'#b7c5b1');
+      mass(-2.65,0,-.25,3.15,4.1,3.4,'#879988');
+      lock([-.9,-2.7,4.45],[3.9,1.1,2.85],1.8,.45,'#b7c2b0',[1.8,-1.8,4.6]);
+      lock([-1.7,-.7,4.8],[2.8,3.1,3.2],1.45,.35,'#a9b7a5',[.7,1.4,4.8]);
+      for(const s of [-1,1])lock([-1.4,s*3.4,2.55],[-.2,s*4.25,-.25],1.2,.45,'#798d81');
+      rod(at(hd,-1.65,-4.15,4.75),at(hd,-1.65,4.15,4.75),.65,.65,'#6c5141');
+      for(const s of [-1,1]){
+        oval(2.0,s*2.5,5.05,1.65,1.9,1.7,'#d4a65d',1006);
+        oval(3.05,s*2.5,5.2,.85,1.35,1.12,'#a83e68',1007);
+        pid=1008;ball(at(hd,3.75,s*2.5-.3,5.65),.45,'#f0b5ca',pid,1);
+      }
+      break;
   }
-  if (h.streak) { tuft(2.4, -0.8, 5.6, 1.4, h.streak); tuft(0.4, 1.8, 6.7, 1.3, h.streak); }
-  if (h.long) for (const s of [-1, 0, 1]) rod(at(hd, -3, s * 2.8, 0), at(hd, -4.2 - speed * 2.5, s * 3.3, -6.5 + Math.sin(t + s) * 0.6), 2.7, 1.5, h.hair);
-  if (h.braids) for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { pid++; ball(at(hd, 0.6 - speed * k * 0.9, s * (4.6 + k * 0.25), -1.8 - k * 2.1), 1.9 - k * 0.12, k === 4 ? h.flower : h.hair); }
-  if (h.flower) { pid++; ball(at(hd, 1.4, -3.7, 3.6), 1.7, "#ff7a3a"); pid++; ball(at(hd, 2.2, -4, 3.9), 0.8, h.flower, pid, 1); }
-  if (h.beanie) { pid = 1002; ball(at(hd, -0.9, 0, 3.4), 5.3, h.beanie); for (let k = 0; k < 9; k++) { const a = -1.7 + k * 0.42; pid = 1003; ball(at(hd, Math.cos(a) * 4.7, Math.sin(a) * 4.7, 3.2), 1.1, "#5c6070"); } }
-  if (h.beard) { pid = 1004; ball(at(hd, 2.6, 0, -3.4), 3.3, h.beard); }
-  if (h.hat) { pid = 1002; ball(at(hd, -1, 0, 4.2), 4.9, h.hat); for (let k = 0; k < 7; k++) { const a = -0.9 + k * 0.3; pid = 1003; ball(at(hd, Math.cos(a) * 4.8, Math.sin(a) * 4.6, 4.1), 1, "#7f9cf0"); } for (const s of [-1, 1]) rod(at(hd, 0, s * 4.6, 3.6), at(hd, -3, s * 6.8, 5.8), 1.6, 0.8, "#ffffff"); }
-  if (h.halo) for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; pid = 1005; ball(at(hd, Math.cos(a) * 4.2 - 1, Math.sin(a) * 4.2, 11), 0.7, h.halo, pid, 1); }
   // Vũ khí
   const hand = J.handN, off = J.handF, sw = P.sweep ?? 0.7, ax = add(mul(fwd, Math.cos(sw)), mul(up, -Math.sin(sw))), axR = unit(add(ax, mul(right, 0.12)));
   const along = (o, d) => add(o, mul(axR, d)), side = unit(cross(axR, right));
@@ -161,11 +313,21 @@ export function drawHero(skeleton, id, anim, frame, dir, out, ox, oy, stride) {
       put(i, ink ? mix(col[i][3], INK, 0.55) : col[i][l]);
     } else if (col[i - 1] || col[i + 1] || col[i - W] || col[i + W]) put(i, INK);
   }
-  // Mắt: hai chấm dọc, chỉ khi mặt quay về phía người xem
-  if (fwd[2] > -0.5 && !fall) for (const s of [-1, 1]) {
-    const q = proj(at(hd, 5.6, s * 2.1, 0.2)), X = Math.round(OX + q[0]), Y = Math.round(OY + q[1]), i = Y * W + X;
-    if (part[i] !== 1000 && part[i] !== 1001 || q[2] < Z[i] - 2.2) continue;
-    const e = { sang_hoang: [139, 92, 246], ngo_tu_thanh: [230, 40, 70], kazane_arashi: [80, 110, 230], zuika_yasumi: [40, 110, 220], dryada_solari: [60, 140, 50] }[id] ?? [26, 18, 38];
-    put(i, [24, 16, 36]); put(i + W, anim === "hurt" ? [24, 16, 36] : e);
+  // Chi tiết mặt raster theo độ sâu: không vẽ mắt xuyên qua tóc hoặc phụ kiện.
+  if (fwd[2] > -0.5 && !fall) {
+    const iris={ly_chan:[59,58,71],sang_hoang:[139,92,246],cao_viem:[186,68,47],khien:[68,100,136],dryada_solari:[66,151,57],zuika_yasumi:[52,128,220],ngo_tu_thanh:[230,40,70],bogdan:[88,102,115],kazane_arashi:[92,115,221],nicolas_bioscian:[82,119,110]};
+    const facePixel=(f,r,u,color)=>{
+      const q=proj(at(hd,f,r,u)),X=Math.round(OX+q[0]),Y=Math.round(OY+q[1]),i=Y*W+X;
+      if(X<1||X>=W-1||Y<1||Y>=H-1||part[i]!==1000||q[2]<Z[i]-1.65)return;
+      put(i,color);
+    };
+    for(const side of [-1,1]){
+      const f=depth*Math.sqrt(1-(eyes/width)**2)+.3;
+      facePixel(f,eyes*side,eyeY,[27,20,34]);
+      facePixel(f,eyes*side,eyeY-.95,anim==="hurt"?[27,20,34]:(id==="zuika_yasumi"&&side===1?[205,169,64]:iris[id]));
+      const severe=['cao_viem','khien','ngo_tu_thanh','bogdan'].includes(id);
+      facePixel(f-.1,(eyes+(severe?.4:0))*side,eyeY+1.35,severe?[49,33,43]:[80,59,63]);
+    }
+    if(id!=='bogdan')facePixel(depth-.05,0,-2.75,[123,77,70]);
   }
 }

@@ -1,4 +1,4 @@
-// V22.1: authoritative room engine on a single Render Node.js instance.
+// V22.2: authoritative room engine on a single Render Node.js instance.
 import { createServer } from 'node:http';
 import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ for(const dir of ['', 'assets/pixelfx/']){
 const server=createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);return res.end();}
-  if(url.pathname==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('V22.1 OK');}
+  if(url.pathname==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('V22.2 OK');}
   if(url.pathname==='/room'){res.writeHead(426,{'Content-Type':'text/plain'});return res.end('Cần WebSocket');}
   const f=files.get(url.pathname==='/'?'/index.html':url.pathname);
   if(!f){res.writeHead(404);return res.end('Không tìm thấy');}
@@ -98,4 +98,4 @@ class Room{
 
 const shutdown=()=>{for(const room of rooms.values())room.leave(room.room);wss.close();server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),5000).unref();};
 process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
-server.listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('V22.1 Node.js server listening on',server.address().port));
+server.listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('V22.2 Node.js server listening on',server.address().port));
