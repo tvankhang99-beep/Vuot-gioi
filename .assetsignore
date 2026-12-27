@@ -1,0 +1,13 @@
+# Không đưa lên trang: mã máy chủ, công cụ, hình cũ
+/server
+/tools
+/assets/assets
+/assets.zip
+/README.md
+/wrangler.jsonc
+/.gitignore
+/.claude
+/.git
+/.github
+/.wrangler
+/node_modules

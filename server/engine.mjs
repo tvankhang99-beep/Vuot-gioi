@@ -3,7 +3,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const a=script.indexOf('  function loop(now)'),b=script.indexOf('          for (const f of [p1, p2]) {',a),c=script.indexOf('          updateFx(gFx, dt);',b);
 if(Math.min(a,b,c)<0)throw Error('Missing combat anchors');
-const source=script.slice(0,a).replace('(() => {','return (() => {').replace('const msg = ','throw new Error(label + ": " + (err?.message || err));\n    const msg = ')+`
+export const source=script.slice(0,a).replace('(() => {','return (() => {').replace('const msg = ','throw new Error(label + ": " + (err?.message || err));\n    const msg = ')+`
 const N={role:null,remote:{}};const $n=id=>document.getElementById(id);
 function netClose(){} function netSend(){}
 SFX.on=false;
@@ -21,8 +21,14 @@ if(l>.05&&f.stunTimer<=0&&f.rootTimer<=0){const sp=f.speed*movementBoost(f)*(r.h
 // Browser ticks parry after all FX damage; this extracted server loop must do the same.
 for(const f of [p1,p2])if(f.charId==='sang_hoang')tickParry(f,dt);
 if(p1.hp<=0||p2.hp<=0)mode='END';}
-function snapshot(){const fx={...gFx,iceQueue:[],particles:gFx.particles.slice(-12)};const clean=JSON.parse(JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));const art=(castArt.get(gFx)||[]).filter(v=>performance.now()-v.start<(v.slot===2?950:650)).map(v=>({...v,start:performance.now()-v.start}));function compact(p){const def=CHARS.find(c=>c.id===p.charId)||{};return Object.fromEntries(Object.entries(p).filter(([k,v])=>k==='charId'||v!==def[k]));}return {t:'state',a:compact(p1),b:compact(p2),fx:clean,art,obstacles,roundTime,ended:mode==='END'};}
-return {ids:CHARS.map(c=>c.id),start,command,tick,snapshot};})();`;
+function snapshot(){const fx={...gFx,iceQueue:[],particles:gFx.particles.slice(-12)};const clean=JSON.parse(JSON.stringify(fx,(k,v)=>v===p1?{netOwner:1}:v===p2?{netOwner:2}:typeof v==='function'?undefined:v));function compact(p){const def=CHARS.find(c=>c.id===p.charId)||{};return Object.fromEntries(Object.entries(p).filter(([k,v])=>k==='charId'||v!==def[k]));}return {t:'state',a:compact(p1),b:compact(p2),fx:clean,obstacles,roundTime,ended:mode==='END'};}
+// Lightweight state for balance simulations. Network packets still use snapshot().
+function observe(){
+  const read=({charId,x,y,hp,maxHp,mp,atkRange,medal,cds,stunTimer,parryTimer,waterRecast,flood,skills})=>
+    ({charId,x,y,hp,maxHp,mp,atkRange,medal,cds:[...cds],stunTimer,parryTimer,waterRecast,flood,skills:skills.map(s=>({mp:s.mp}))});
+  return {a:{...read(p1),sensesEnemy:nicSense(p1,p2)},b:{...read(p2),sensesEnemy:nicSense(p2,p1)},roundTime,ended:mode==='END'};
+}
+return {ids:CHARS.map(c=>c.id),start,command,tick,snapshot,observe};})();`;
 const factory=new Function('document','window','Image','performance','setTimeout',source);
 const noop=()=>{};
 function el(){return {style:{setProperty:noop},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,appendChild:noop,prepend:noop,querySelector:()=>el(),getContext:()=>({}),getBoundingClientRect:()=>({width:800,height:450}),parentElement:{getBoundingClientRect:()=>({width:800,height:450})}};}
