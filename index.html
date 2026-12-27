@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<meta name="vuot-gioi-version" content="V21.6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -738,7 +739,7 @@
   Object.assign(hoangDef.skills[1],{name:'Chuyển Medal',short:'Medal',holdName:null,cd:15,desc:'Giữ E và kéo lên một trong ba Medal (I, II, III), thả để trang bị; giữ E + phím 1/2/3 trên PC. Đổi dạng làm mới Q, không làm mới R.'});
   CHARS.push({
     id:"kazane_arashi",name:"Kazane Arashi",elem:"Hệ Phong",role:"Đấu sĩ cơ động",color:"#a9bfff",color2:"#5368af",
-    hp:980,mp:100,mpRegen:12,speed:250,radius:20,atkCd:.44,atkRange:125,atkDmg:56,
+    hp:1020,mp:100,mpRegen:12,speed:265,radius:20,atkCd:.40,atkRange:125,atkDmg:56,
     passiveName:"Khinh Phong & Ấn Thanh Âm",
     desc:"Miễn chậm khi qua suối; giảm 40% thời gian Slow. Đòn/chiêu trúng +1 ấn (tối đa 5, 6s), mỗi ấn +2% chạy/+4% đánh. Đủ 5: đòn kế +24 ST, hồi 5 MP khi trúng.",
     skills:[
@@ -1823,7 +1824,7 @@
   function makeEntity(def, isBot, x, y) {
     return {
       ...def, charId: def.id, isBot, x, y, vx: 0, vy: 0, aim: isBot ? Math.PI : 0,
-      maxHp: def.hp*({}[def.id]||1), maxMp: def.mp, mp: def.mp, dmgMul: ({"ly_chan": 0.7, "sang_hoang": 1.05, "cao_viem": 1.4, "khien": 0.65, "dryada_solari": 0.95, "zuika_yasumi": 1.55, "ngo_tu_thanh": 1.2}[def.id]||1), 
+      maxHp: def.hp*({}[def.id]||1), maxMp: def.mp, mp: def.mp, dmgMul: ({"ly_chan":1.23,"sang_hoang":0.79,"cao_viem":1.5,"khien":0.54,"dryada_solari":0.98,"zuika_yasumi":1.92,"ngo_tu_thanh":0.95,"bogdan":0.73,"kazane_arashi":1.41}[def.id]||1), 
       cds: [0, 0, 0], atkCdLeft: 0,
       z: 0, zTarget: 0, recoil: 0, swing: 0, flashTimer: 0,
       shield: 0, reflectTimer: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, burnTimer: 0,
@@ -2693,17 +2694,35 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             const d = dist(focus.x, focus.y, p2.x, p2.y);
             p2.aim = Math.atan2(focus.y - p2.y, focus.x - p2.x);
             if (p2.aiTimer <= 0) {
-              p2.aiTimer = 0.7;
-              const pref = p2.charId === "zuika_yasumi" ? 145 : p2.charId==="kazane_arashi"?100: p2.atkRange < 180 ? 95 : 290;
-              const push = d > pref ? 1 : -0.6;
-              p2.aiDx = Math.cos(p2.aim) * push + (Math.random() - 0.5) * 0.9;
-              p2.aiDy = Math.sin(p2.aim) * push + (Math.random() - 0.5) * 0.9;
+              p2.aiTimer = p2.atkRange<=200 ? .22 : .7;
+              const melee = p2.atkRange <= 200;
+              const pref = melee ? Math.max(45, p2.atkRange * .65) : 290;
+              // Melee AI closes distance instead of reversing out of its own attack range.
+              const push = melee ? (d > pref ? 1 : d < 42 ? -.6 : 0) : (d > pref ? 1 : -.6);
+              const jitter = melee && d > pref ? .24 : .9;
+              p2.aiDx = Math.cos(p2.aim) * push + (Math.random() - 0.5) * jitter;
+              p2.aiDy = Math.sin(p2.aim) * push + (Math.random() - 0.5) * jitter;
             }
             const bl = Math.hypot(p2.aiDx, p2.aiDy) || 1;
             p2.vx = (p2.aiDx / bl) * p2.speed * 0.8 * movementBoost(p2,false) * slowScale(p2) * waterSpeed(p2); p2.vy = (p2.aiDy / bl) * p2.speed * 0.8 * movementBoost(p2,false) * slowScale(p2) * waterSpeed(p2);
             terrainMove(p2,clamp(p2.x+p2.vx*dt,38,WORLD_W-38),clamp(p2.y+p2.vy*dt,38,WORLD_H-38));
-            if (!kazHidden(p1,p2)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < p2.atkRange + 40) tryAttack(p2);
-            if (!kazHidden(p1,p2)&&(p2.blindTimer<=0||d<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||d<180)&&d < 340 && Math.random() < 0.015) tryCastSkill(p2, Math.floor(Math.random() * 3), Math.random() < 0.35);
+            const gap=dist(focus.x,focus.y,p2.x,p2.y);
+            const visible=!kazHidden(p1,p2)&&(p2.blindTimer<=0||gap<150)&&(p1.charId!=="zuika_yasumi"||!p1.inWater||gap<180);
+            const attackRange=p2.charId==="kazane_arashi"&&(p2.kazMarks||0)>=5?170:p2.atkRange;
+            if(visible&&gap <= attackRange+(p2.atkRange<=200?0:30))tryAttack(p2);
+            if(visible&&Math.random()<.015){
+              if(p2.charId==="kazane_arashi"){
+                // Use the existing wind skills based on actual reach, not random tap/hold.
+                const ready=(slot,hold=false)=>p2.cds[slot]<=.05&&p2.mp>=Math.ceil(p2.skills[slot].mp*(hold?1.4:1));
+                if(gap>195&&gap<=400&&ready(2))tryCastSkill(p2,2,false);
+                else if(gap>=220&&gap<=390&&ready(1,true))tryCastSkill(p2,1,true);
+                else if(gap>105&&gap<=215&&ready(0))tryCastSkill(p2,0,false);
+                else if(gap<=360&&ready(0,true)&&gap>215)tryCastSkill(p2,0,true);
+                else if(gap<=145&&ready(2,true))tryCastSkill(p2,2,true);
+                else if(gap>=120&&gap<=220&&ready(1))tryCastSkill(p2,1,false);
+                else if(gap<=105&&ready(0))tryCastSkill(p2,0,false);
+              }else if(gap<340)tryCastSkill(p2,Math.floor(Math.random()*3),Math.random()<.35);
+            }
           }
 
           for (const f of [p1, p2]) {
@@ -2712,7 +2731,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             if(f.charId==='sang_hoang'){f.bullTimer=Math.max(0,(f.bullTimer||0)-dt);f.medalFlash=Math.max(0,(f.medalFlash||0)-dt);}
             f.kazSlow=Math.max(0,(f.kazSlow||0)-kazSlowDt(f,dt));f.kazInterrupt=Math.max(0,(f.kazInterrupt||0)-dt);
             autoHoiQuang(f);
-            if(f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
+            if(f.hp>0&&f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
             
             f.cds = f.cds.map((v,i) => Math.max(0, v - dt*(f.charId==='zuika_yasumi'&&f.inWater&&i<2?1.3:1)));
             f.atkCdLeft = Math.max(0, f.atkCdLeft - dt);
@@ -2791,7 +2810,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
             const tgt = z.owner === p1 ? p2 : p1;
             if(z.kind==='pollen'){if(dist(z.x,z.y,tgt.x,tgt.y)<z.r+tgt.radius){tgt.pollen=Math.min(5,(tgt.pollen||0)+1);tgt.pollenTime=8;z.life=0;addFloat(gFx,tgt.x,tgt.y-40,'PHẤN HOA '+tgt.pollen,'#fde047');}}
             else if(z.kind==='rootLine'){z.delay-=dt;if(z.delay<=0&&!z.hit&&dist(z.x,z.y,tgt.x,tgt.y)<z.r+tgt.radius){z.hit=true;for(const zz of gFx.zones)if(zz.kind==='rootLine'&&zz.owner===z.owner)zz.hit=true;applyDmg(tgt,z.damage,'#84cc16');tgt.rootTimer=Math.max(tgt.rootTimer,z.root||1.2);}}
-            else if(z.kind==='realm'){if(z.hp<=0||z.life<=0)z.life=0;else{const inside=dist(z.x,z.y,tgt.x,tgt.y)<=z.r;if(inside){tgt.solariSlowTimer=.12;tgt.solariSlowAmount=z.slow;}z.tick-=dt;if(z.tick<=1e-8){z.tick+=1;if(inside)applyDmg(tgt,z.dmg,'#34d399');if(dist(z.x,z.y,z.owner.x,z.owner.y)<=z.r)z.owner.hp=Math.min(z.owner.maxHp,z.owner.hp+z.heal);}}
+            else if(z.kind==='realm'){if(z.hp<=0||z.life<=0)z.life=0;else{const inside=dist(z.x,z.y,tgt.x,tgt.y)<=z.r;if(inside){tgt.solariSlowTimer=.12;tgt.solariSlowAmount=z.slow;}z.tick-=dt;if(z.tick<=1e-8){z.tick+=1;if(inside)applyDmg(tgt,z.dmg,'#34d399');if(z.owner.hp>0&&dist(z.x,z.y,z.owner.x,z.owner.y)<=z.r)z.owner.hp=Math.min(z.owner.maxHp,z.owner.hp+z.heal);}}
             } else if (z.kind === "storm") {
               z.x = z.owner.x; z.y = z.owner.y; z.tick -= dt;
               if (z.tick <= 0) {
@@ -2812,10 +2831,10 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
               const fireDamage=(z.dps||34)*dt*(tgt.kazGuard>0?.5:1);
               if(!absorbParry(tgt,fireDamage,true)){
                 tgt.hp=Math.max(0,tgt.hp-fireDamage);
-                if(N.role==='host'&&tgt.hp<=0){mode='END';$n('modalTitle').textContent=tgt===p2?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}
+                if(tgt.hp<=0){if(mode==='PRACTICE'&&tgt.isBot)tgt.hp=tgt.maxHp;else if(mode==='DUEL'){mode='END';$n('modalTitle').textContent=tgt===p2?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalTitle').style.color=tgt===p2?'#4ade80':'#fb7185';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}}
                 tgt.burnTimer=Math.max(tgt.burnTimer,1);
               }
-            } else if (z.kind === "smoke" && dist(z.x,z.y,tgt.x,tgt.y)<=z.r && (N.role==='host'||tgt===p1||tgt.kazGuard>0)) {
+            } else if (z.kind === "smoke" && dist(z.x,z.y,tgt.x,tgt.y)<=z.r ) {
               tgt.blindTimer = tgt.kazGuard>0?0:0.2;
             }
             if (z.life <= 0) gFx.zones.splice(i, 1);
