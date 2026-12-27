@@ -1,11 +1,11 @@
 # Vuot-gioi
 
-Game và máy chủ phòng online cùng chạy trên một Cloudflare Worker (`wrangler.jsonc`). Cần Node 22.19 trở lên.
+Game và máy chủ online V22 chạy cùng một Node.js web service trên Render Singapore. Cần Node 24 (hoặc từ 22.19).
 
-- Chạy thử trên máy: `npx wrangler dev`, rồi mở `http://localhost:8787`
-- Đưa lên Cloudflare: `npx wrangler login` (lần đầu), rồi `npx wrangler deploy`
+- Chạy thử: `npm ci --prefix server` rồi `node server/index.mjs`, mở `http://localhost:10000`.
+- Render: build `npm install --prefix server`, start `node server/index.mjs`, health check `/healthz`. Máy chủ lắng nghe `PORT` của Render.
 - Sau khi tải mã nguồn, chạy `node server/build-engine.mjs` để tạo engine dùng chung.
-- Kiểm tra: `node server/test-interactions.mjs`, `node server/test-kazane.mjs`, `node server/test-hoang.mjs`, `node server/test-arena.mjs`, `node server/test-nicolas.mjs`; khi `wrangler dev` đang chạy thì thêm `node server/test-kazane-online.mjs`
+- Kiểm tra: `node server/test-interactions.mjs`, `node server/test-kazane.mjs`, `node server/test-hoang.mjs`, `node server/test-arena.mjs`, `node server/test-nicolas.mjs`; khi máy chủ Node.js đang chạy thì thêm `node server/test-kazane-online.mjs`
 
 
 ## Đấu trường và sinh lực
@@ -25,4 +25,4 @@ Tất cả 10 tướng có HP khởi đầu và HP tối đa gấp 4. Hồi Quan
 ## V22
 Nicolas Bioscian: Cảm Phong 550, Không Nhận 170/65 ST, Q Phong Trảm 420/105 (hold 600/170); E Phong Cường +30% tốc chạy/+40% ST đánh thường trong 4s; R Vô Hình Đoạn Giới 260, 5×55 trong 2,5s. Không có biến thể giữ E/R. HP 3840 theo hệ số HP ×4 của bản ZIP. Hệ số sát thương cân bằng riêng Nicolas: 1,33, áp dụng lên sát thương gốc trước giáp như các tướng khác. Trong 270 trận thử riêng ở 5 seed, Nicolas thắng 130/270 (48,15%). Không chỉnh hệ số của 9 tướng cũ.
 
-Đích triển khai: Worker `flat-hall-1f96` (giữ đường dẫn cũ). Chạy `node server/deploy-online.mjs` sau khi đăng nhập đúng tài khoản Cloudflare.
+Đích triển khai: https://vuot-gioi.onrender.com. Nhánh main là bản mới nhất; v17 đồng bộ với main để Render tự triển khai theo cấu hình hiện tại. Mã Cloudflare được giữ để so sánh và sao lưu, không được dùng khi chạy Node.js. Các phòng đấu lưu trong RAM của một instance, đóng khi máy chủ khởi động lại. Render free có thể cần thời gian khởi động khi không hoạt động.
