@@ -1828,6 +1828,7 @@
       shield: 0, reflectTimer: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, burnTimer: 0,
       stealthTimer: 0, loiVucTimer: 0, hoiQuangTimer: 0, hoiQuangCd: 0,
       smokeBuffTimer: 0, blindTimer: 0, inWater: false,
+      parryTimer:0, parryDamage:0,
       aiTimer: 0, aiDx: 0, aiDy: 0
     };
   }
@@ -2284,6 +2285,15 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     const p=[dx*c+dy*s,-dx*s+dy*c],v=[(xx-x)*c+(yy-y)*s,-(xx-x)*s+(yy-y)*c],h=[w.w/2+r,w.h/2+r];
     let lo=0,hi=1;for(let j=0;j<2;j++){if(Math.abs(v[j])<1e-8){if(Math.abs(p[j])>h[j])return false;}else{let a=(-h[j]-p[j])/v[j],b=(h[j]-p[j])/v[j];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)return false;}}return true;
   }
+  function absorbParry(target,dmg,continuous=false){
+    if(!(target?.charId==='sang_hoang'&&target.medal===1&&target.parryTimer>0&&dmg>0))return false;
+    target.parryDamage=(target.parryDamage||0)+dmg;
+    if(!continuous){
+      addFloat(gFx,target.x,target.y-40,'ĐỠ '+Math.round(dmg),'#facc55');
+      addParticles(gFx,target.x,target.y,'#fff2a6',8,105,.24,3);
+    }
+    return true;
+  }
   function applyDmg(target, dmg, color = "#fff", isPhysical = false, direct = false, reflected = false) {
     if (!target || target.hp <= 0) return;
     const attacker=target===p1?p2:p1;
@@ -2299,12 +2309,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if (target.reflectTimer > 0) {
       dmg *= 0.4; addFloat(gFx, target.x, target.y - 36, "PHẢN ĐẠN!", "#7dd3fc");
     }
-    if(target.charId==='sang_hoang'&&target.medal===1&&target.parryTimer>0&&dmg>0&&attacker){
-      const absorbed=dmg*(reflected?1:(attacker.dmgMul||1));
-      target.parryDamage=(target.parryDamage||0)+absorbed;
-      addFloat(gFx,target.x,target.y-40,'ĐỠ '+Math.round(absorbed),'#facc55');
-      addParticles(gFx,target.x,target.y,'#fff2a6',8,105,.24,3);return;
-    }
+    if(absorbParry(target,dmg*(reflected?1:(attacker?.dmgMul||1))))return;
     if (target.shield > 0) {
       const ab = Math.min(target.shield, dmg); target.shield -= ab; dmg -= ab;
     }
@@ -2351,14 +2356,15 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
   function finishParry(u){
     if(!u||u.charId!=='sang_hoang'||u.medal!==1||!(u.parryTimer>0))return;
     const amount=(u.parryDamage||0)*.75;u.parryTimer=0;u.parryDamage=0;
-    if(!amount||u.hp<=0||mode==='END')return;
+    if(u.hp<=0||mode==='END')return;
+    if(!amount){if(u===p1)addFloat(gFx,u.x,u.y-40,'KHÔNG TRÚNG ĐÒN','#facc55');return;}
     const t=u===p1?p2:p1;if(!t||t.hp<=0)return;
     const a=Math.atan2(t.y-u.y,t.x-u.x);u.aim=a;u.swing=1;u.recoil=1;
     vesperRing(gFx,u,'#facc55',65);
     gFx.slashes.push({x:u.x,y:u.y,r:164,angle:a,half:.62,life:.26,maxLife:.26,color:'#facc55',width:8});
     if(dist(u.x,u.y,t.x,t.y)<=192&&kazClear(gFx,u.x,u.y,t.x,t.y,u)){
       addFloat(gFx,u.x,u.y-40,'PHẢN '+Math.round(amount),'#facc55');applyDmg(t,amount,'#facc55',false,false,true);
-    }else addFloat(gFx,u.x,u.y-40,'NGOÀI TẦM','#facc55');
+    }else addFloat(gFx,u.x,u.y-40,dist(u.x,u.y,t.x,t.y)>192?'NGOÀI TẦM':'BỊ CHẮN','#facc55');
   }
   function tickParry(u,dt){if(u.parryTimer>0){if(u.parryTimer<=dt+1e-8)finishParry(u);else u.parryTimer-=dt;}}
   function autoHoiQuang(f) {
@@ -2438,7 +2444,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
     if(p1.charId==='sang_hoang'&&slot===0&&p1.spiritRecast){tryCastSkill(p1,slot,false);return;}
     if(p1.charId==='sang_hoang'&&slot===0&&p1.medal===1){
       if(p1.cds[0]>.05||p1.mp<p1.skills[0].mp||p1.stunTimer>0||p1.parryTimer>0)return;
-      charge.active=true;charge.parry=true;charge.slot=0;charge.source=source;charge.pid=pid;charge.t=0;charge.tickAcc=0;charge.startedAt=performance.now();charge.aim=getSafeAimAngle(p1,p2);
+      charge.active=true;charge.parry=true;charge.slot=0;charge.source=source;charge.pid=pid;charge.t=0;charge.fullNotified=false;charge.tickAcc=0;charge.startedAt=performance.now();charge.aim=getSafeAimAngle(p1,p2);
       getBtnBySlot(0).classList.add('charging');tryCastSkill(p1,0,false,charge.aim);return;
     }
     const sk = p1.skills[slot]; if (!sk) return;
@@ -2627,7 +2633,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
         if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) document.getElementById("toast").classList.remove("show"); }
 
         // Update charge progress
-        if ((charge.active||medalPicking)&&(p1.kazInterrupt>0||p1.stunTimer>0))cancelCharge();
+        if ((charge.active||medalPicking)&&(p1.kazInterrupt>0||p1.stunTimer>0)&&!(charge.parry&&!N.role&&p1.parryTimer>0))cancelCharge();
         if (charge.active) {
           charge.t = ["kazane_arashi","sang_hoang"].includes(p1?.charId)?Math.max(charge.t,(performance.now()-charge.startedAt)/1000):charge.t+dt;
           if (charge.source === "key" && mouse.active) { charge.aim = null; charge.aim = getSafeAimAngle(p1, p2); } // giữ phím chiêu vẫn ngắm theo chuột
@@ -2701,7 +2707,7 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
           for (const f of [p1, p2]) {
             for(const key of ['smokeCd','smokeImmune','waterRecast','flood','pollenTime','pollenDrop','solariSlowTimer']){const was=f[key]||0;f[key]=Math.max(0,was-(key==='solariSlowTimer'?kazSlowDt(f,dt):dt));if(was>0&&f[key]===0){if(key==='waterRecast')f.cds[1]=f.skills[1].cd;if(key==='flood')f.cds[2]=f.skills[2].cd;if(key==='pollenTime')f.pollen=0;}}
             if(f.charId==='kazane_arashi'){f.kazMarkTime=Math.max(0,(f.kazMarkTime||0)-dt);if(!f.kazMarkTime)f.kazMarks=0;for(const key of ['kazHaste','kazGuard','kazLift','kazStormTimer'])f[key]=Math.max(0,(f[key]||0)-dt);}
-            if(f.charId==='sang_hoang'){f.bullTimer=Math.max(0,(f.bullTimer||0)-dt);tickParry(f,dt);f.medalFlash=Math.max(0,(f.medalFlash||0)-dt);}
+            if(f.charId==='sang_hoang'){f.bullTimer=Math.max(0,(f.bullTimer||0)-dt);f.medalFlash=Math.max(0,(f.medalFlash||0)-dt);}
             f.kazSlow=Math.max(0,(f.kazSlow||0)-kazSlowDt(f,dt));f.kazInterrupt=Math.max(0,(f.kazInterrupt||0)-dt);
             autoHoiQuang(f);
             if(f.hoiQuangTimer>0){f.hp=Math.min(f.maxHp,f.hp+(f.healRate||0)*Math.min(dt,f.hoiQuangTimer));if(Math.random()<dt*9)addParticles(gFx,f.x,f.y,'#fde047',2,35,.5,3);}
@@ -2801,7 +2807,12 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
                 if (z.tick <= 0) { z.tick = 0.45; gFx.bolts.push({ x1: z.x, y1: z.y, x2: tgt.x, y2: tgt.y, color: "#7ef9ff", life: 0.2, width: 3.5, chaos: 14 }); applyDmg(tgt, 28, "#7ef9ff", false); }
               }
             } else if (z.kind === "fire" && dist(z.x, z.y, tgt.x, tgt.y) <= z.r + tgt.radius) {
-              tgt.hp = Math.max(0, tgt.hp - (z.dps || 34) * dt * (tgt.kazGuard>0?.5:1)); if(N.role==='host'&&tgt.hp<=0){mode='END';$n('modalTitle').textContent=tgt===p2?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');} tgt.burnTimer = Math.max(tgt.burnTimer, 1.0);
+              const fireDamage=(z.dps||34)*dt*(tgt.kazGuard>0?.5:1);
+              if(!absorbParry(tgt,fireDamage,true)){
+                tgt.hp=Math.max(0,tgt.hp-fireDamage);
+                if(N.role==='host'&&tgt.hp<=0){mode='END';$n('modalTitle').textContent=tgt===p2?'CHIẾN THẮNG!':'THẤT BẠI!';$n('modalDesc').textContent=p1.name+' vs '+p2.name;$n('modal').classList.remove('hidden');}
+                tgt.burnTimer=Math.max(tgt.burnTimer,1);
+              }
             } else if (z.kind === "smoke" && dist(z.x,z.y,tgt.x,tgt.y)<=z.r && (N.role==='host'||tgt===p1||tgt.kazGuard>0)) {
               tgt.blindTimer = tgt.kazGuard>0?0:0.2;
             }
@@ -2810,6 +2821,9 @@ function drawRealm(g,z,t,night){const k=Math.min(1,(z.maxLife-z.life)/0.6)*Math.
 
           for(const f of [p1,p2])ejectHouse(f);
           updateFx(gFx, dt);
+          // End the parry after all AI damage sources for this simulation step.
+          for(const f of [p1,p2])if(f.charId==='sang_hoang')tickParry(f,dt);
+          if(charge.parry&&p1.parryTimer<=0)cancelCharge();
         }
 
         netTick(now,dt);
