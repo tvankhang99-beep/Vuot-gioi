@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Wait for Render V22 to become live
+      - name: Wait for Render V22.1 to become live
         run: |
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
@@ -23,11 +23,11 @@ jobs:
           for(let i=0;i<40;i++){
             try{
               const [h,p]=await Promise.all([fetch(origin+'/healthz',{signal:AbortSignal.timeout(15000)}),fetch(origin+'/?verify='+Date.now(),{signal:AbortSignal.timeout(15000)})]);
-              if(h.ok&&await h.text()==='V22 OK'&&p.ok&&await p.text()===expected){console.log('V22 live and index.html matches');process.exit(0);}
+              if(h.ok&&await h.text()==='V22.1 OK'&&p.ok&&await p.text()===expected){console.log('V22.1 live and index.html matches');process.exit(0);}
             }catch{}
             await new Promise(r=>setTimeout(r,10000));
           }
-          throw Error('Render did not serve expected V22 in time');
+          throw Error('Render did not serve expected V22.1 in time');
           NODE
       - name: Verify Nicolas online and assets
         run: node server/test-nicolas-online.mjs https://vuot-gioi.onrender.com

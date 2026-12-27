@@ -721,7 +721,7 @@
     {
       id: "zuika_yasumi", name: "Zuika Yasumi", elem: "Hệ Thủy", role: "Sát thủ",
       color: "#00d4ff", color2: "#0c4a6e",
-      hp: 950, mp: 100, mpRegen: 13, speed: 250, radius: 19, atkCd: 0.36, atkRange: 190, atkDmg: 48,
+      hp: 969, mp: 100, mpRegen: 13, speed: 250, radius: 19, atkCd: 0.36, atkRange: 190, atkDmg: 49,
       passiveName: "Ẩn Thủy",
       desc: "Tóc trắng ánh xanh, trang phục thủy chiến xanh trắng.",
       skills: [
@@ -759,7 +759,7 @@
   rework('ngo_tu_thanh','Hóa Khói Phản Xạ: miễn vật lý 0.8s, CD 16s',[null,null,{name:'Màn Khói Đoạt Mệnh',short:'Đoạt Mệnh',desc:'Khóa mục tiêu trong 420 tầm, dịch chuyển ra sau lưng và gây 125 sát thương (Tap) hoặc 175 (Hold). Giảm tầm nhìn và tăng tốc 15% trong 3s.'}]);
   const skillNamesV183={"ly_chan":["Tích Lôi",["Lôi Tiễn","Liên Hoàn Thiên Lôi"],["Lôi Cầu","Vạn Lôi Từ Vực"],["Lôi Giáng","Thiên Lôi Diệt Thế"]],"sang_hoang":["Kim Quang",["Kim Pháo","Kim Pháo Xuyên Thiên"],["Ngân Ảnh","Kim Tuyền Huyễn Bộ"],["Hồi Quang",null]],"cao_viem":["Viêm Ấn",["Hoạ Viêm","Hoạ Viêm Bạo Liệt"],["Nham Bích","Bán Nguyệt Nham Thành"],["Địa Chấn","Nham Hỏa Thiên Băng"]],"khien":["Tinh Giáp",["Phi Thuẫn","Thiết Thuẫn Xung Phong"],["Ngự Thuẫn","Kim Cang Hộ Vực"],["Chấn Địa","Bất Diệt Thành Lũy"]],"dryada_solari":["Phấn Hoa Ấn",["Hoa Vũ","Bách Hoa Bạo Liệt"],["Mộc Căn","Tam Căn Phược Trận"],["Thụ Giới","Sâm La Vạn Tượng"]],"zuika_yasumi":["Thủy Tức",["Thủy Kích","Hải Triều Nhiếp Dẫn"],["Ẩn Thủy","Thủy Ảnh Huyễn Bộ"],["Thủy Giới","Vạn Hải Giáng Lâm"]],"ngo_tu_thanh":["Hóa Ảnh",["Song Nhận","Liên Hoàn Ảnh Trảm"],["Yên Ảnh","Vô Minh Yên Vực"],["Đoạt Mệnh","U Minh Tuyệt Sát"]],"bogdan":["Hàn Nộ",["Băng Phủ","Song Phủ Hàn Trảm"],["Hàn Giáp","Huyền Băng Hộ Thể"],["Khai Sơn Hàn","Khai Sơn Hàn · Tuyệt Vực"]]};
   for(const c of CHARS){const n=skillNamesV183[c.id];const old=c.passiveName;c.passiveName=n[0]+(old.includes(':')?old.slice(old.indexOf(':')):'');c.skills.forEach((sk,i)=>{const [tap,hold]=n[i+1];sk.short=tap;sk.holdName=hold;sk.name=hold?tap+' / '+hold:tap;});}
-  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 15, 0], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 26], "ngo_tu_thanh": [5, 12, 26], "bogdan": [6, 16, 25]};
+  const balancedCD = {"ly_chan": [5, 9, 23], "sang_hoang": [4.5, 15, 0], "cao_viem": [5, 13, 22], "khien": [7, 12, 24], "dryada_solari": [5, 8, 30], "zuika_yasumi": [8, 12, 25.5], "ngo_tu_thanh": [5, 12, 26], "bogdan": [6, 16, 25]};
   for (const c of CHARS) c.skills.forEach((sk,i)=>{sk.cd=balancedCD[c.id][i];});
   const PARRY_DURATION=1.5, PARRY_RANGE=520, PARRY_RATIO=.75;
   const HOANG_MEDALS=[{name:'Kim pháo',color:'#c084fc',short:'Kim Pháo',cd:4.5,desc:'Tap: bắn đạn Kim. HOLD: tia xuyên Kim.'},{name:'Swordgun',color:'#facc55',short:'Phản Kiếm',cd:7,desc:'Giữ Q tối đa 1,5s để chặn và tích lũy sát thương. Thả Q hoặc hết thời gian: phản kích 75% ST đã đỡ, không giới hạn tối đa; địch trong tầm 520 và không có vật cản. Không tích ST nếu không trúng đòn.'},{name:'Spiriparall',color:'#c4b5fd',short:'Vọng Ảnh',cd:12,desc:'Tạo phân thân di chuyển ngẫu nhiên 7s, 25% HP; tự ngắm địch khi sao chép đòn đánh 40% ST sau 0,3s; tái kích hoạt để hoán vị một lần.'},{name:'Bullmerang',color:'#5eead4',short:'Bullmerang',cd:11,desc:'Cường hóa đòn đánh 5s; đạn quay về theo vị trí hiện tại, lượt đi 60%, lượt về 120% ST.'}];
@@ -770,30 +770,30 @@
   Object.assign(hoangDef.skills[1],{name:'Chuyển Medal',short:'Medal',holdName:null,cd:15,desc:'Giữ E và kéo lên một trong ba Medal (I, II, III), thả để trang bị; giữ E + phím 1/2/3 trên PC. Đổi dạng làm mới Q, không làm mới R.'});
   CHARS.push({
     id:"kazane_arashi",name:"Kazane Arashi",elem:"Hệ Phong",role:"Đấu sĩ cơ động",color:"#a9bfff",color2:"#5368af",
-    hp:980,mp:100,mpRegen:12,speed:250,radius:20,atkCd:.29,atkRange:125,atkDmg:56,
+    hp:980,mp:100,mpRegen:12,speed:270,radius:20,atkCd:.29,atkRange:125,atkDmg:61.6,
     passiveName:"Khinh Phong & Ấn Thanh Âm",
     desc:"Miễn chậm khi qua suối; giảm 40% thời gian Slow. Đòn/chiêu trúng +1 ấn (tối đa 5, 6s), mỗi ấn +2% chạy/+4% đánh. Đủ 5: đòn kế +24 ST, hồi 5 MP khi trúng.",
     skills:[
-      {key:"Q",name:"Phong Ảnh Trảm / Hồi Phong Cưa",short:"Phong Ảnh Trảm",holdName:"Hồi Phong Cưa",mp:15,cd:5.5,desc:"Tap: lướt tối đa 110 rồi chém hẹp tầm 105, 72 ST. HOLD: ném cưa xa 360 rồi quay về vị trí hiện tại; mỗi lượt 60 ST, tối đa 120 ST và 1 ấn. Có thể đổi đường về bằng di chuyển."},
-      {key:"E",name:"Cánh Lưu / Bão Tĩnh",short:"Cánh Lưu",holdName:"Bão Tĩnh",mp:20,cd:7,holdCd:10,desc:"Tap: lướt 205, +18% chạy 1.2s, hồi 7s. HOLD: lướt 245, hồi 10s, vòng khí 1.8s thổi lệch đạn đánh thường, xua khói và giảm 50% ST vùng lửa; kết thúc đẩy nhẹ địch, 65 ST, chậm 1.2s. Không xuyên cabin."},
+      {key:"Q",name:"Phong Ảnh Trảm / Hồi Phong Cưa",short:"Phong Ảnh Trảm",holdName:"Hồi Phong Cưa",mp:15,cd:4.675,desc:"Tap: lướt tối đa 110 rồi chém hẹp tầm 105, 72 ST. HOLD: ném cưa xa 360 rồi quay về vị trí hiện tại; mỗi lượt 60 ST, tối đa 120 ST và 1 ấn. Có thể đổi đường về bằng di chuyển."},
+      {key:"E",name:"Cánh Lưu / Bão Tĩnh",short:"Cánh Lưu",holdName:"Bão Tĩnh",mp:20,cd:5.95,holdCd:8.5,desc:"Tap: lướt 205, +18% chạy 1.2s, hồi 5.95s. HOLD: lướt 245, hồi 8.5s, vòng khí 1.8s thổi lệch đạn đánh thường, xua khói và giảm 50% ST vùng lửa; kết thúc đẩy nhẹ địch, 65 ST, chậm 1.2s. Không xuyên cabin."},
       {key:"R",name:"Thanh Âm Vỡ / Thiên Vũ Phong Vực",short:"Thanh Âm Vỡ",holdName:"Thiên Vũ Phong Vực",mp:35,cd:24,desc:"Tap: lao 260 theo hướng ngắm, nổ bán kính 160, 118 ST, ngắt tụ lực 0.4s, đủ 5 ấn nếu trúng. HOLD: tiêu hết ấn, cất cánh 3.5s, bay qua cabin cùng bão (bán kính 145), +20% tốc chạy, chậm địch 25%, tối đa 100–140 ST. Vẫn chịu sát thương, choáng và trói; tự hạ cánh an toàn."}
     ]
   });
   CHARS.push({
     id:"nicolas_bioscian",name:"Nicolas Bioscian",elem:"Hệ Phong",role:"Đấu sĩ",color:"#c3e7d9",color2:"#862e46",
-    hp:960,mp:100,mpRegen:12,speed:235,radius:20,atkCd:.45,atkRange:170,atkDmg:65,
+    hp:960,mp:100,mpRegen:12,speed:235,radius:20,atkCd:.45,atkRange:170,atkDmg:67,
     passiveName:"Cảm Phong",
-    desc:"Cảm nhận dao động không khí: phát hiện đối thủ kể cả tàng hình và sau vật cản trong 550 tầm. Đánh thường Không Nhận: lưỡi khí vô hình, tầm 170, 65 ST.",
+    desc:"Cảm nhận dao động không khí: phát hiện đối thủ kể cả tàng hình và sau vật cản trong 550 tầm. Đánh thường Không Nhận: lưỡi khí vô hình, tầm 170, 67 ST.",
     skills:[
-      {key:"Q",name:"Phong Trảm / Phong Trảm Tụ Lực",short:"Phong Trảm",holdName:"Phong Trảm Tụ Lực",mp:15,cd:5,desc:"Tap: phóng lưỡi khí, tầm 420, 105 ST. HOLD: tầm 600, 170 ST, 21 MP. Bị chặn bởi vật cản."},
-      {key:"E",name:"Phong Cường",short:"Phong Cường",holdName:null,mp:20,cd:12,desc:"Cường hóa bản thân 4s: +30% tốc độ chạy, +40% sát thương đòn đánh thường. Không tăng tầm, tốc đánh hay sát thương chiêu."},
-      {key:"R",name:"Vô Hình Đoạn Giới",short:"Đoạn Giới",holdName:null,mp:35,cd:25,desc:"Vùng lưỡi khí quanh Nicolas bán kính 260 theo người trong 2,5s; 5 nhát × 55 ST. Không đẩy lùi."}
+      {key:"Q",name:"Phong Trảm / Phong Trảm Tụ Lực",short:"Phong Trảm",holdName:"Phong Trảm Tụ Lực",mp:15,cd:5,desc:"Tap: phóng lưỡi khí, tầm 420, 110 ST. HOLD: tầm 600, 175 ST, 21 MP. Bị chặn bởi vật cản."},
+      {key:"E",name:"Phong Cường",short:"Phong Cường",holdName:null,mp:20,cd:11.5,desc:"Cường hóa bản thân 4.25s: +35% tốc độ chạy, +42% sát thương đòn đánh thường. Không tăng tầm, tốc đánh hay sát thương chiêu."},
+      {key:"R",name:"Vô Hình Đoạn Giới",short:"Đoạn Giới",holdName:null,mp:35,cd:25,desc:"Vùng lưỡi khí quanh Nicolas bán kính 260 theo người trong 2,5s; 5 nhát × 57 ST. Không đẩy lùi."}
     ]
   });
   // Apply hero damage multipliers once, before parry and shields.
   const DAMAGE_SCALE = Object.freeze({
     ly_chan:1.33, sang_hoang:1.05, cao_viem:1.4,
-    khien:0.49, dryada_solari:1.38, zuika_yasumi:1.39,
+    khien:0.49, dryada_solari:1.38, zuika_yasumi:1.375,
     ngo_tu_thanh:1.14, bogdan:1, kazane_arashi:1, nicolas_bioscian:1.33
   });
   // Scale the roster once, before preview, combat and snapshot defaults use it.
@@ -1177,8 +1177,8 @@
     if(id==='khien'&&k===0&&h){const n=lineHit(u,t,185,(u.radius||22)+(t?.radius||20));if(n!==null){const gap=(u.radius||22)+(t.radius||20);const side=Math.abs(-(t.x-u.x)*Math.sin(a)+(t.y-u.y)*Math.cos(a));shift(u,a,Math.max(0,n-Math.sqrt(Math.max(0,gap*gap-side*side))));t.stunTimer=Math.max(t.stunTimer,.85);hit(t,128,'#7dd3fc');spr(fx,'slam',t.x,t.y,1.1);fx.shake=Math.max(fx.shake,10);}else shift(u,a,185);ring(u.x,u.y,65,'#7dd3fc');return true;}
     if(id==='zuika_yasumi'){
       if(k===0){patchZone(fx,u,u.x,u.y,65,5,'wet','#38bdf8');if(h){fx.proj.push({owner:u,x:u.x,y:u.y,vx:Math.cos(a)*640,vy:Math.sin(a)*640,r:22,color:'#00d4ff',dmg:95,life:.8,pierce:true,pull:true});}else{ring(u.x,u.y,100,'#00d4ff');spr(fx,'wave',u.x+Math.cos(a)*70,u.y+Math.sin(a)*70,1.1,{flip:Math.cos(a)<0});if(lineHit(u,t,120,55)!==null){hit(t,65,'#00d4ff');knock(fx,t,a,45);}}return true;}
-      if(k===1){if(u.waterRecast>0){u.waterRecast=0;u.cds[1]=u.skills[1].cd;u.stealthTimer=0;ring(u.x,u.y,95,'#00d4ff');spr(fx,'splash',u.x,u.y,1);fx.slashes.push({x:u.x,y:u.y,r:120,angle:a,half:1.5,life:.28,maxLife:.28,color:'#00d4ff',width:8});if(t&&dist(u.x,u.y,t.x,t.y)<155){t.stunTimer=Math.max(t.stunTimer,.6);u.moist=Math.min(5,(u.moist||0)+1);hit(t,85+u.moist*12,'#00d4ff');}}else{spr(fx,'splash',u.x,u.y,1);for(let j=0;j<4;j++)patchZone(fx,u,u.x+Math.cos(a)*j*40,u.y+Math.sin(a)*j*40,42,5,'wet','#38bdf8');shift(u,a,150);u.stealthTimer=2.5;u.waterRecast=3;u.cds[1]=0;}return true;}
-      if(k===2){if(u.flood>0){spr(fx,'splash',u.x,u.y,1);if(lineHit(u,t,220,42)!==null)hit(t,100,'#00d4ff');shift(u,a,220);u.cds[2]=3;ring(u.x,u.y,70,'#00d4ff');}else{u.flood=15;u.cds[2]=3;ring(u.x,u.y,300,'#00d4ff');spr(fx,'whirl',u.x,u.y,1.6);spr(fx,'wave',u.x,u.y+30,1.6);}return true;}
+      if(k===1){if(u.waterRecast>0){u.waterRecast=0;u.cds[1]=u.skills[1].cd;u.stealthTimer=0;ring(u.x,u.y,95,'#00d4ff');spr(fx,'splash',u.x,u.y,1);fx.slashes.push({x:u.x,y:u.y,r:120,angle:a,half:1.5,life:.28,maxLife:.28,color:'#00d4ff',width:8});if(t&&dist(u.x,u.y,t.x,t.y)<155){t.stunTimer=Math.max(t.stunTimer,.6);u.moist=Math.min(5,(u.moist||0)+1);hit(t,(85+u.moist*12)*1.03,'#00d4ff');}}else{spr(fx,'splash',u.x,u.y,1);for(let j=0;j<4;j++)patchZone(fx,u,u.x+Math.cos(a)*j*40,u.y+Math.sin(a)*j*40,42,5,'wet','#38bdf8');shift(u,a,150);u.stealthTimer=2.5;u.waterRecast=3;u.cds[1]=0;}return true;}
+      if(k===2){if(u.flood>0){spr(fx,'splash',u.x,u.y,1);if(lineHit(u,t,220,42)!==null)hit(t,103,'#00d4ff');shift(u,a,220);u.cds[2]=3;ring(u.x,u.y,70,'#00d4ff');}else{u.flood=15;u.cds[2]=3;ring(u.x,u.y,300,'#00d4ff');spr(fx,'whirl',u.x,u.y,1.6);spr(fx,'wave',u.x,u.y+30,1.6);}return true;}
     }
     if(id==='dryada_solari'){
       if(k===0){const speed=820;fx.proj.push({owner:u,x:u.x,y:u.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:22,color:'#eab308',dmg:h?135:90,life:420/speed,applySlow:1.5,solariSlow:.30,explodeR:h?50:30,glow:true});return true;}
@@ -1380,7 +1380,7 @@
   function nicSense(viewer,f){return viewer?.charId==='nicolas_bioscian'&&f&&viewer!==f&&dist(viewer.x,viewer.y,f.x,f.y)<=550;}
   function kazHidden(f,viewer){return f.followSmoke>0&&!nicSense(viewer,f)&&!(viewer.kazGuard>0&&dist(f.x,f.y,viewer.x,viewer.y)<=106);}
   function canSense(f,viewer,d){return nicSense(viewer,f)||(!kazHidden(f,viewer)&&(viewer.blindTimer<=0||d<150)&&(f.charId!=='zuika_yasumi'||!f.inWater||d<180));}
-  function nicAttackDamage(u){return u.atkDmg*(u.charId==='nicolas_bioscian'&&u.nicBoost>0?1.4:1);}
+  function nicAttackDamage(u){return u.atkDmg*(u.charId==='nicolas_bioscian'&&u.nicBoost>0?1.42:1);}
   function nicCast(fx,u,t,k,h,onDmg){
     const a=safeNum(u.aim),c=Math.cos(a),s=Math.sin(a),col='#c3e7d9';
     u.swing=1;u.recoil=1;
@@ -1390,10 +1390,10 @@
       return;
     }
     if(k===0){const range=h?600:420,speed=h?940:880,r=h?19:13;
-      fx.proj.push({owner:u,x:u.x+c*20,y:u.y+s*20,vx:c*speed,vy:s*speed,r,color:col,dmg:h?170:105,life:(range-20)/speed,nicolasAir:true,nicOriginX:u.x,nicOriginY:u.y,nicRange:range,el:'wind'});return;
+      fx.proj.push({owner:u,x:u.x+c*20,y:u.y+s*20,vx:c*speed,vy:s*speed,r,color:col,dmg:h?175:110,life:(range-20)/speed,nicolasAir:true,nicOriginX:u.x,nicOriginY:u.y,nicRange:range,el:'wind'});return;
     }
     if(k===1){
-      u.nicBoost=4;fx.rings.push({x:u.x,y:u.y,r:16,maxR:65,color:col,life:.4,maxLife:.4,width:3});addParticles(fx,u.x,u.y,col,12,88,.38,2);return;
+      u.nicBoost=4.25;fx.rings.push({x:u.x,y:u.y,r:16,maxR:65,color:col,life:.4,maxLife:.4,width:3});addParticles(fx,u.x,u.y,col,12,88,.38,2);return;
     }
     if(k===2){
       fx.zones.push({kind:'nicDomain',owner:u,x:u.x,y:u.y,r:260,life:2.5,maxLife:2.5,tick:.5,pulses:0,stroke:col});
@@ -1408,7 +1408,7 @@
         z.tick+=.5;z.pulses++;
         fx.rings.push({x:z.x,y:z.y,r:35,maxR:z.r,color:'#d8f8ed',life:.28,maxLife:.28,width:2});
         if(t&&t.hp>0&&dist(z.x,z.y,t.x,t.y)<=z.r&&kazClear(fx,z.x,z.y,t.x,t.y,u)){
-          if(fx===gFx)applyDmg(t,55,'#c3e7d9');else{t.flashTimer=.14;addFloat(fx,t.x,t.y-35,'-55','#c3e7d9');}
+          if(fx===gFx)applyDmg(t,57,'#c3e7d9');else{t.flashTimer=.14;addFloat(fx,t.x,t.y-35,'-57','#c3e7d9');}
         }
       }
       z.life=Math.max(0,z.life-dt);
@@ -1900,7 +1900,7 @@ for (const k in FIGS) { const u = "data:image/svg+xml;charset=utf-8," + encodeUR
   function phaseHouse(f){return flying(f)||(f.charId==='ngo_tu_thanh'&&(f.followSmoke>0||f.houseSmoke>0));}
   function movementBoost(f,includeStealth=true){
     const stealth=includeStealth&&f.stealthTimer>0,smoke=f.smokeBuffTimer>0;
-    if(f.charId==='nicolas_bioscian')return f.nicBoost>0?1.30:1;
+    if(f.charId==='nicolas_bioscian')return f.nicBoost>0?1.35:1;
     if(f.charId==='sang_hoang'&&f.medal===1)return 1.10;
     if(f.charId==='kazane_arashi')return Math.min(1.24,1+.02*(f.kazMarks||0)+(f.kazHaste>0?.18:0)+(f.kazStormTimer>0?.20:0));
     if(f.charId==='ngo_tu_thanh')return Math.min((smoke?1.15:1)*(stealth?1.2:1),1.25);
@@ -2771,12 +2771,12 @@ for (const k in FIGS) { const u = "data:image/svg+xml;charset=utf-8," + encodeUR
   }
   function netBind(c,alreadyOpen=false){
     N.conn=c;
-    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:220});};
+    const onOpen=()=>{if(N.conn!==c)return;openSelect('ONLINE');netSend({t:'hello',v:221});};
     c.on('open',onOpen);c.on('close',()=>{if(N.conn===c)netLost();});c.on('error',()=>{if(N.conn===c)netLost();});
     c.on('data',d=>{
       if(N.conn!==c||!d||typeof d!=='object')return;
       N.lastRx=performance.now();
-      if(d.t==='hello'){if(d.v!==220)netLost();return;}
+      if(d.t==='hello'){if(d.v!==221)netLost();return;}
       if(d.t==='ready'&&!N.started&&CHARS.some(x=>x.id===d.char)){N.otherReady=d.char;roomStatus();return;}
       if(d.t==='start'&&Number.isSafeInteger(d.round)&&d.round===(N.round||0)+1&&N.ready&&d.char===N.otherReady&&(!N.started||mode==='END')){netStart(d.char,d.night,d.round);return;}
       if(!N.started||d.round!==N.round)return;

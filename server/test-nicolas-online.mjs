@@ -25,5 +25,5 @@ try{
   const x=a.state.a.x;
   for(let i=0;i<12;i++){a.relay({t:'input',round:1,x:1,y:0,aim:0,atk:true});await sleep(50);}
   await until(()=>[a,b].every(p=>p.state.a.x>x+20),'movement');
-  console.log('V22 online PASS: exact client, Nicolas art and audio, both players, Nicolas Q/E/R and movement.');
+  console.log('V22.1 online PASS: exact client, Nicolas art and audio, both players, Nicolas Q/E/R and movement.');
 }finally{a.ws.close();b?.ws.close();}

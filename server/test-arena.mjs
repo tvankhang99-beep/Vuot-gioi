@@ -5,7 +5,7 @@ import {makeMatch as makeWorkerMatch} from './engine.gen.mjs';
 import {GROUND} from '../tools/pixelfx-world.mjs';
 
 const base = {ly_chan:1000,sang_hoang:980,cao_viem:980,khien:1180,dryada_solari:960,
-  zuika_yasumi:950,ngo_tu_thanh:940,bogdan:1250,kazane_arashi:980,nicolas_bioscian:960};
+  zuika_yasumi:969,ngo_tu_thanh:940,bogdan:1250,kazane_arashi:980,nicolas_bioscian:960};
 const png = readFileSync(new URL('../assets/pixelfx/ground.png',import.meta.url));
 const atlas = readFileSync(new URL('../assets/pixelfx/atlas.js',import.meta.url),'utf8');
 assert.deepEqual(JSON.parse(atlas.split('window.PixelFXAtlas=')[1].split(';')[0]).ground, GROUND);

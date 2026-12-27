@@ -44,7 +44,7 @@ export class Room extends DurableObject{
   leave(r,s){if(this.room!==r)return;this.room=null;clearInterval(r.beat);clearInterval(r.loop);for(const p of r.players)if(p&&p!==s){send(p,{op:'left'});close(p);}}
   relay(r,i,s,d){
     const other=r.players[1-i];
-    if(d.t==='hello')send(s,{op:'relay',data:{t:'hello',v:220}});
+    if(d.t==='hello')send(s,{op:'relay',data:{t:'hello',v:221}});
     else if(d.t==='ready'&&!r.match){if(!makeMatch().ids.includes(d.char))return;r.ready[i]=d.char;send(other,{op:'relay',data:d});if(r.ready[0]&&r.ready[1])this.startRound(r);}
     else if(d.t==='ping')send(s,{op:'relay',data:{t:'pong',at:d.at,round:r.round}});
     else if(d.t==='rematch'&&r.match&&r.ended&&d.round===r.round){
